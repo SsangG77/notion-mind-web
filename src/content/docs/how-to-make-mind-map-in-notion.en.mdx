@@ -1,31 +1,104 @@
 # How to make a mind map in Notion
 
-Notion has no mind map feature, so there are two ways to make one: **fake it with toggles, or embed a drawing tool.** The five-minute way comes first.
+A mind map puts one idea in the middle and lets branches grow out of it. Notion is built around pages and databases, not a free canvas, so this guide first explains what Notion can and cannot do, then walks through three ways to build a mind map anyway.
 
-## 1. Toggles (stays inside Notion)
+## Does Notion have a mind map view?
 
-1. On a blank page, make the central idea a toggle block
-2. Open it and add each branch as a toggle inside
-3. Nest toggles inside branches for depth. Drag a toggle to move a branch
+No. A Notion page is a document that runs from top to bottom, and the database views listed in Notion's help center are Table, Board, Timeline, Calendar, List, Gallery and Chart. None of them draws nodes with lines between them on an open canvas.
 
-The upside is that it is searchable and can link to other pages. The limit is that it reads top to bottom like an outline, so you never get several branches spread out side by side.
+So every Notion mind map is a workaround. Three hold up in practice: a toggle outline, an embedded drawing board, and a database linked with relations.
 
-## 2. Embed a drawing tool (an actual map)
+## The sample topic
 
-1. Draw the mind map in Miro or Excalidraw. Both are on Notion's list of officially supported embeds
-2. Copy the share link and paste it into a Notion page. Notion recognises an embeddable URL and offers the choice
-3. Pick embed, and the board appears inside the page and stays editable right there
+All three methods below build the same map, so you can compare them. The central idea is **Build better habits**, with four branches:
 
-If you want the real map shape, this is it. In exchange, Notion search does not see inside it, and nothing in the drawing is tied to your Notion pages.
+- **Books**: Atomic Habits, The Power of Habit
+- **Questions**: Why do streaks break? What makes a habit stick?
+- **Experiments**: Morning walk, No phone before 9am
+- **Notes**: Quotes worth keeping, Summary after each book
 
-## What both have in common
+## Method 1: an outline with toggles and toggle headings
 
-Both are for **ideas you are about to draw**. Neither can show how the few hundred pages you already wrote connect. That has to be copied across by hand, and every new page leaves the drawing one step behind.
+This is the five-minute version. You get a map that reads like an outline, with branches you can fold away.
 
-For pages that already exist, there is nothing to draw. Notion-mind reads database membership, subpages and relation properties and lays the workspace out as a graph as it is.
+1. Create a new page and give it the central idea as its title: Build better habits.
+2. For each main branch, type `#` and a space to make a Heading 1, then type the branch name (Books, Questions, and so on).
+3. Turn each heading into a toggle. Hover over it, click the `⋮⋮` handle in the left margin, choose `Turn into`, then `Toggle heading 1`. Everything you place under it now opens and closes with the heading.
+4. Inside each toggle heading, add the smaller branches as toggles. Type `>` followed by a space to start a toggle list, then type the item, for example Atomic Habits.
+5. To go one level deeper, put toggles inside toggles. Drag any block by its `⋮⋮` handle and blue guides show where it will land.
+6. When a branch deserves its own space, link it to a real page with `@` and the page name, or with the `Link to page` block.
+
+For a quick overview at the top, add a `Table of contents` block. It lists links to the headings on the page, so you can jump straight to a branch.
+
+**Good to know.** Notion's help center notes that toggles have to be opened and closed by hand, with no way to expand them all at once or set a default. On a large outline, that means a lot of clicking.
+
+**The trade-off.** Everything stays in Notion and links to your other pages, but you are reading a list, not a map: branches sit one below the other.
+
+## Method 2: embed a Miro, Whimsical or Excalidraw board
+
+If you want the classic radial shape, draw it in a tool made for drawing and show it inside Notion.
+
+1. Draw the map in Miro, Whimsical or Excalidraw. Put Build better habits in the center and the four branches around it.
+2. Use the tool's own share option to get a link to the board. Check its sharing settings there, because Notion only displays what the other service lets your readers see.
+3. In Notion, type `/embed` and press enter, then paste the link. Miro and Whimsical also have their own named blocks, so `/miro` or `/whimsical` work too. Excalidraw is on Notion's list of commonly embedded apps and goes through the general `Embed` block.
+4. Paste the plain link that starts with `https`, not an `iframe` code snippet. Notion's help center calls this out specifically.
+5. Alternatively, paste the link on an empty line. In most cases Notion recognizes an embeddable URL and offers a menu where you can choose to embed it.
+6. Resize the embed by dragging the bars on its sides, move it with the `⋮⋮` handle, or drop it into a column next to your notes.
+
+**What syncs and what does not.** According to Notion's help center, if the source of an embed changes, the change appears in Notion too, so edits made in Miro or Whimsical show up on the page. The content itself stays in the other tool: Notion holds the link and displays the board. The branches are not Notion blocks, so you cannot drag one out into a page or a database.
+
+**Watch out for logins.** Notion notes that embeds that require logging in to an external site do not work in the desktop or mobile apps. Some sites also refuse to be embedded, which shows up as a `Failed to Load` error. To jump to the full board, hover over the embed and click `Original`.
+
+## Method 3: a mind map structure in a database
+
+This method gives up the picture in exchange for structure. Each idea becomes a page, and a relation property records which idea branches off which.
+
+1. On a new page, add a table with `/table view` and call the database Ideas.
+2. Add a new property, search for `Relation`, and choose the database you are in. Notion shows it as `This database`.
+3. Turn on `Two-way relation` and name the two properties Parent idea and Child ideas. Notion's help center explains that this creates two separate properties, and adding a page to one updates the other on its own.
+4. Optionally, limit Parent idea to `1 page` so every idea has exactly one parent, like a real tree.
+5. Add the pages. Create Build better habits first, then add Books and set its Parent idea to Build better habits. Open Build better habits and Books is already listed under Child ideas.
+6. Connect ideas to real content. If you keep a separate Reading list database, add a relation from Ideas to it and switch on `Show on Reading list` (the toggle reads `Show on` followed by the other database's name). Now each book page shows which ideas it feeds.
+
+For a deeper look at how relations behave, see [the Notion relation property guide](/blog/notion-relation-property).
+
+**The trade-off.** You can filter, sort and reuse every idea, and each page shows its parent and children. But no view draws the whole tree; you see one level at a time. [Backlinks](/blog/notion-backlinks) have the same one-page-at-a-time shape.
+
+## Which method fits when
+
+| Method | Best for | You give up |
+| --- | --- | --- |
+| Toggle outline | Quick brainstorming, meeting notes, study outlines | A visual, side-by-side layout |
+| Embedded board | Presenting an idea, workshops, anything where shape matters | Links to Notion pages inside the map |
+| Relation database | Ideas you will keep adding to and reuse across projects | Seeing the whole structure in one picture |
+
+A common pattern is to combine them: sketch on an embedded board, then move the ideas that survive into a database so they connect to your actual work.
+
+## Common mistakes
+
+- **Leaving a relation one-way by accident.** Relations between two databases are one-way by default. If you expect the other database to show the link, turn on the `Show on` toggle when you create the property.
+- **Pasting embed code instead of a link.** Use the link that starts with `https`.
+- **Nesting too deep.** Five or six levels of toggles is hard to navigate when nothing can be expanded at once. If a branch keeps growing, give it its own page.
+
+## Limits all three share
+
+All three are maps you build by hand. None is generated from pages you have already written, and none updates when you add pages elsewhere. They suit new thinking better than surveying what exists. For a larger note system, [the second brain guide](/blog/notion-second-brain) covers structure.
+
+## FAQ
+
+**Will an embedded Miro or Whimsical board stay up to date?**
+Yes. Notion's help center says changes at the embed's source appear in Notion too.
+
+**Can one idea have several parents in the database method?**
+Yes, unless you limit the relation property to `1 page`. The default is no limit.
+
+**Can I collapse every toggle at once?**
+Not currently. Notion's help center says toggles have to be opened and closed one by one.
+
+## Seeing what you have already written
+
+These methods cover new ideas. If you want to see how your existing pages, databases and relations already connect, Notion-mind reads them and draws the workspace as a graph, without any manual drawing. It is a separate tool, and the methods above work without it.
 
 ![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-Use the steps above for new thinking, and this for what you have already written.
 
 <Cta to="login" />

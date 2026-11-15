@@ -11,14 +11,11 @@ export const PUBLIC_PATHS = [
   "/faq",
   "/pricing",
   "/blog",
-  "/blog/notion-mind-map",
-  "/blog/notion-graph-view",
   "/blog/notion-vs-obsidian-graph-view",
   "/blog/notion-relation-property",
   "/blog/how-to-make-mind-map-in-notion",
   "/blog/notion-backlinks",
   "/blog/notion-second-brain",
-  "/blog/notion-knowledge-graph",
   "/terms",
   "/privacy",
   "/refund",
@@ -56,17 +53,7 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
     "/blog": {
       title: "Posts",
       description:
-        "Short answers about Notion's views, links between pages, and seeing a workspace as a graph.",
-    },
-    "/blog/notion-mind-map": {
-      title: "Does Notion have mind maps?",
-      description:
-        "Notion has no mind map or graph view — its database views are table, board, timeline, calendar, list, gallery and chart. The three options that remain, and when each one is the right answer.",
-    },
-    "/blog/notion-graph-view": {
-      title: "Does Notion have a graph view?",
-      description:
-        "Notion has no graph view like Obsidian's and no official plugin that adds one. What its database views actually show, and how to see the links between your pages instead.",
+        "Step-by-step Notion guides: mind maps, relations and rollups, backlinks, a second brain, and how Notion compares with Obsidian's graph view.",
     },
     "/blog/notion-vs-obsidian-graph-view": {
       title: "Notion vs Obsidian: the graph view gap",
@@ -93,11 +80,6 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
       description:
         "A second brain in Notion builds fine and stalls later, when you can no longer see what is tied to what. Why PARA does not solve that, the three symptoms, and how to see the links you already have.",
     },
-    "/blog/notion-knowledge-graph": {
-      title: "Building a knowledge graph in Notion",
-      description:
-        "A zettelkasten and a knowledge graph both want the shape linked notes make, not a single note. What mentions, relations and subpages already give you in Notion, the one thing missing, and how to see it.",
-    },
     "/terms": { title: "Terms of Service", description: "The terms that apply to using Notion-mind, including subscriptions, cancellation and the 14-day refund window." },
     "/privacy": { title: "Privacy Notice", description: "What Notion-mind reads from your workspace, what it stores, who processes it and the rights you have over it." },
     "/refund": { title: "Refund Policy", description: "Payments, including renewals, are fully refundable within 14 days, no reason required." },
@@ -123,17 +105,7 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
     },
     "/blog": {
       title: "게시글",
-      description: "노션의 보기, 페이지 사이의 연결, 워크스페이스를 그래프로 보는 것에 대한 짧은 답.",
-    },
-    "/blog/notion-mind-map": {
-      title: "노션에 마인드맵 기능이 있나요?",
-      description:
-        "노션에는 마인드맵 뷰도 그래프 뷰도 없습니다. 지원하는 보기는 표, 보드, 타임라인, 캘린더, 목록, 갤러리, 차트 일곱 가지뿐. 남은 방법 세 가지와 어느 쪽이 맞는지.",
-    },
-    "/blog/notion-graph-view": {
-      title: "노션에 그래프뷰가 있나요?",
-      description:
-        "노션에는 옵시디언 같은 그래프뷰도, 그 기능을 더해 주는 공식 플러그인도 없습니다. 노션의 보기가 실제로 보여 주는 것과, 페이지 사이의 연결을 한 화면에서 보는 방법.",
+      description: "노션 단계별 가이드: 마인드맵, 관계형과 롤업, 백링크, 세컨드 브레인, 옵시디언 그래프뷰와의 비교.",
     },
     "/blog/notion-vs-obsidian-graph-view": {
       title: "노션 vs 옵시디언, 그래프뷰 차이",
@@ -160,11 +132,6 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
       description:
         "노션 세컨드 브레인은 잘 만들어지고 몇 달 뒤에 막힙니다. 무엇이 무엇과 엮였는지 안 보이기 때문. PARA 로 안 풀리는 이유, 세 가지 증상, 이미 있는 연결을 보는 방법.",
     },
-    "/blog/notion-knowledge-graph": {
-      title: "노션으로 지식 그래프 만들기",
-      description:
-        "제텔카스텐과 지식 그래프가 원하는 건 노트 한 장이 아니라 이어진 모양입니다. 노션의 멘션, 관계형, 하위 페이지로 이미 되는 것과 빠진 것 하나, 그걸 보는 방법.",
-    },
     "/terms": { title: "이용약관", description: "Notion-mind 이용에 적용되는 약관. 구독과 해지, 14일 환불 기간을 포함합니다." },
     "/privacy": { title: "개인정보 처리방침", description: "Notion-mind 가 워크스페이스에서 읽는 것, 저장하는 것, 처리를 맡기는 곳과 이용자의 권리." },
     "/refund": { title: "환불정책", description: "갱신 결제를 포함해 결제 후 14일 안에는 이유를 묻지 않고 전액 환불합니다." },
@@ -173,14 +140,11 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
 
 /** 글 목록에 나오는 순서 — 새 글은 맨 앞에 넣는다. 날짜는 공개일(화면 표시용) */
 export const BLOG_POSTS = [
-  { path: "/blog/notion-knowledge-graph", date: "2026-11-06" },
   { path: "/blog/notion-second-brain", date: "2026-11-05" },
   { path: "/blog/notion-backlinks", date: "2026-11-04" },
   { path: "/blog/how-to-make-mind-map-in-notion", date: "2026-11-04" },
   { path: "/blog/notion-relation-property", date: "2026-11-03" },
   { path: "/blog/notion-vs-obsidian-graph-view", date: "2026-11-01" },
-  { path: "/blog/notion-graph-view", date: "2026-11-01" },
-  { path: "/blog/notion-mind-map", date: "2026-11-01" },
 ] as const satisfies
   readonly { path: PublicPath; date: string }[];
 

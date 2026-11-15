@@ -1,17 +1,119 @@
 # Notion vs Obsidian: the graph view gap
 
-Only Obsidian has a graph view. Notion does not. It is the difference that comes up most when people compare the two, and the screen most often named as the reason for picking Obsidian.
+Obsidian has a graph view built in. Notion does not. This post covers what each app shows, how links are made in each, how they differ beyond the graph, and how to get close to a "local graph" inside Notion.
 
-Obsidian's graph view lays out the links between your notes as dots and lines. You can see which notes are heavily connected and which sit alone, and the picture grows by itself as you write. There is nothing to maintain.
+## Does Notion have a graph view?
 
-Notion has connections too. Pages are tied together by database membership, subpages and relation properties. What is missing is not the links but **a screen that draws them**. Table, board, timeline and the rest each show one database at a time, as rows, so the shape of the whole is visible nowhere.
+No. Notion has no screen that draws your pages as dots and lines.
 
-That is where the choice splits. If seeing the shape of your connections matters most, Obsidian. If tables, databases and working with other people matter most, Notion. A lot of people stay on Notion and miss exactly one thing.
+What it has instead is database views. According to Notion's help center, a database can be shown as a Table, Board, Timeline, Calendar, List, Gallery or Chart. To add one, select the `+` next to your database name or your existing views, then pick a type and give the view a name. Each type is good at one job:
 
-You do not have to move for that one thing. Notion-mind reads the three kinds of connection your workspace already has and draws them the way Obsidian's graph view does: pages and databases as nodes, connections as lines, and hovering a node dims everything it is not tied to. Notion stays as it is; the picture is added on top.
+- **Table**: rows and columns.
+- **Board**: cards grouped by a property such as Status, useful as a Kanban board.
+- **Timeline**: items on a time axis, showing when things happen and how long they take.
+- **Calendar**: items on a calendar by date.
+- **List**: a plain, compact list of pages.
+- **Gallery**: cards with a large image preview.
+- **Chart**: a bar, line or donut chart of the database.
+
+Every one of these shows the items of **one database** at a time. None of them shows how pages in different databases, or loose pages, connect to each other. That missing picture is the "graph view gap".
+
+## What Obsidian's graph view shows
+
+Obsidian stores your notes as Markdown text files in a vault, which is a folder on your own computer. You link one note to another by typing its name in double square brackets, such as `[[Three laws of motion]]`. If the note does not exist yet, Obsidian creates it when you follow the link. Regular Markdown links work too.
+
+The graph view turns those links into a picture. In Obsidian's own words, circles are notes (nodes) and lines are internal links between two nodes. A note that more notes point to grows bigger. You open it from the command palette with `Graph view: Open graph view`.
+
+There are two kinds of graph:
+
+- **Global graph**: every note in the vault.
+- **Local graph**: only the notes connected to the note you have open. A depth slider adds one more ring of neighbours per level.
+
+The settings panel (the cog in the upper right of the graph) has four parts:
+
+1. **Filters**: search files, and toggles for tags, attachments, existing files only, and orphans (notes with no links).
+2. **Groups**: color notes by a search query. Click `New group`, type a search term, pick a color.
+3. **Display**: arrows, text fade, node size, link thickness, and a time-lapse animation.
+4. **Forces**: center, repel and link force, and link distance.
+
+The graph costs nothing to maintain: you write links as you write notes, and the picture follows.
+
+## How links work in Notion instead
+
+Notion has plenty of connections, in four forms, none of them drawn:
+
+- **@mentions**: type `@` and start typing a page name to drop an inline link into a sentence.
+- **Page links**: type `[[` or `+` and a page name, or use `/link` and choose `Link to page`. This creates a link block.
+- **Subpages**: a page nested inside another page. The sidebar shows this as a tree.
+- **Relations**: a database property that points at pages in another database (or the same one).
+
+To add a relation, add a new property, search for `Relation`, then pick the database to connect to. A preview appears; click `Add relation` to finish. If you want the link to show on both sides, turn on the toggle labeled `Show on` followed by the other database's name, give the matching property a name, and confirm. For a relation from a database to itself, the toggle is called `Two-way relation`: leave it off for one shared property, turn it on to get two separate ones such as Next and Previous.
+
+When any page links to another, Notion records a backlink. Notion's help center says backlinks appear above the page title and show on hover whenever a page has them. That is the closest thing Notion has to "what points here".
+
+## Worked example: a reading list
+
+Say you keep two databases: **Books** and **Topics**.
+
+1. In Books, add a property `Topics`, type `Relation`, pointing at the Topics database. Turn on `Show on Topics` so each topic also lists its books.
+2. Open the book "Thinking in Systems" and set Topics to "Systems" and "Decision making".
+3. In a separate page called "Weekly notes", write a sentence with `@Thinking in Systems`.
+
+Now "Thinking in Systems" has two relation links plus one backlink from "Weekly notes". In Obsidian these would be three lines in the local graph. In Notion they are spread across a relation cell, a property on each topic page, and a backlink line above the title. The information is all there; you collect it by clicking around.
+
+## Getting close to a local graph in Notion
+
+You cannot draw the graph, but you can answer the same question: "what is this connected to?"
+
+- **Use relations for anything you want to query.** Mentions are easy to write but cannot be filtered. Relations can. On the Topics database, add a Table view and filter on the relation to see every book on one topic.
+- **Check the backlinks line.** Before deleting or rewriting a page, look above the title to see which pages mention it.
+- **Turn on the two-way toggle.** One-way relations only show on one side, so the other page looks unconnected.
+- **Make a hub page.** For a project, write a short page that @mentions every related page. Each of those pages then gets a backlink to the hub, which gives you a simple one-level local graph.
+- **Find orphans by hand.** Obsidian's orphan filter has no Notion equivalent. In a database, a filter for an empty relation property shows pages that link to nothing in that property.
+
+## Common mistakes
+
+- **Mixing mentions and relations for the same link.** Pick one per kind of connection, or half your links will be invisible to filters.
+- **Expecting subpages to act like links.** A subpage is a location, not a reference. Moving it changes the tree, not the meaning.
+- **Leaving the two-way toggle off by accident.** The related page then shows no sign of the link.
+
+## Notion vs Obsidian beyond the graph
+
+| | Notion | Obsidian |
+|---|---|---|
+| Where notes live | Notion's cloud | Markdown files in a folder on your computer |
+| Links | @mentions, page links, subpages, relations | `[[wikilinks]]` and Markdown links |
+| Graph view | None built in | Global and local graph, with filters and groups |
+| Databases | Full databases with relations and seven view types | Bases core plugin: table, list, cards and map views of note properties |
+| Collaboration | Share pages and edit together | Shared vaults through paid Obsidian Sync, no live co-editing on the same file yet |
+| Offline | Pages you mark `Available offline` from the `•••` menu | Files are local, so everything works offline |
+
+## Who should pick which
+
+Pick **Obsidian** if you write mostly alone, want your notes as plain files you own, and like seeing how ideas connect as you go.
+
+Pick **Notion** if you work with other people, need databases with properties and views, or run projects and trackers alongside your notes.
+
+## FAQ
+
+**Can several people work in one Obsidian vault?**
+Yes, through a shared vault on Obsidian Sync. Every collaborator needs their own Sync subscription, and edits appear after syncing rather than live.
+
+**Does Notion show backlinks like Obsidian?**
+It shows pages that link to the current page above the title. It does not show unlinked mentions, which Obsidian lists in a separate section.
+
+**Do relations count as links in Notion?**
+Yes. They are the only kind of link you can filter, sort and roll up, which makes them the best choice for anything you want to see later.
+
+**Does Obsidian need internet for the graph?**
+No. The vault is a folder on your computer, so the graph is built from local files.
+
+For more on the pieces above, see [relation properties](/blog/notion-relation-property), [where backlinks show](/blog/notion-backlinks) and [mind maps in Notion](/blog/how-to-make-mind-map-in-notion).
+
+## Seeing your Notion links as a graph
+
+Notion-mind is a small web app we make. It reads the subpages, database membership and relations already in your workspace and draws them as a graph, similar to Obsidian's. It only reads; your Notion stays as it is.
 
 ![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-See what your own Notion looks like as a graph.
 
 <Cta to="login" />

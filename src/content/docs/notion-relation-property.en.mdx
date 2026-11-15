@@ -1,17 +1,119 @@
 # Notion relation property vs rollup: what each one shows
 
-A relation **ties** a page to other pages. A rollup **walks across** that tie and brings a value back from the other side to count or sum. That is why a rollup cannot exist until a relation does, and why looking for a rollup first ends with nothing to pick from.
+A relation **ties** a page to pages in another database (or the same one). A rollup **walks across** that tie and brings a value back, then counts, sums or summarizes it. A rollup always needs a relation underneath it, which is why the rollup menu has nothing to offer until a relation exists.
 
-A relation is one-way by default. Add a page from database B to a relation in database A and nothing appears on the B side. The property's setting to show it on the related database (the `Show on …` toggle) makes it two-way, and from then on an edit from either side updates both. It works inside a single database too, so a task can point at other tasks.
+This guide builds both step by step in a small workspace with two databases, **Projects** and **Tasks**, until every project shows its task count, share of finished tasks and latest deadline.
 
-Two things trip people up. Without the two-way toggle, the related page does not know it has been linked. And a rollup is good at counts, sums and latest dates, but it never shows **what is tied to what**. It folds the tie into one number.
+## Set up the example
 
-Something else happens as relations accumulate. Each column is visible on its own, yet the shape of all the ties together is visible nowhere. Once three databases point at each other, the web has to be held in your head.
+Create two databases.
 
-Notion-mind draws those relations as dotted lines. One-way or two-way, it is one line, and it lands on one screen no matter which database it starts from. Database membership and subpages are drawn as solid lines on the same picture, so you can see where a relation cuts across that structure.
+- **Projects**: just the title property, `Name`.
+- **Tasks**: `Name`, a `Due` date, a `Done` checkbox, and a `Completed on` date you fill in when a task is finished.
+
+Add three projects (Website redesign, Newsletter, Hiring) and eight or so tasks. Nothing connects them yet.
+
+## Create a relation step by step
+
+1. Open the **Tasks** database and add a new property. Name it `Project`.
+2. In the property type list, search for `Relation`.
+3. Search for the database you want to connect to and choose **Projects**.
+4. Notion shows a preview of the relation. Leave the two-way toggle off for a moment so you can see what it changes.
+5. Click the blue `Add relation` button.
+
+Now click any cell in the `Project` column, search the Projects database and click a project to add it. To remove one, hover over it and click the `–` on the right.
+
+A relation can also be limited to `1 page` instead of `No limit`. If each task belongs to exactly one project, choose `1 page` so nobody adds a second one by mistake.
+
+## One-way vs two-way relations
+
+Relations between two different databases are one-way by default. With the setup above, a task knows its project, but if you open the Projects database there is no column listing its tasks. The project has no idea it was linked.
+
+To make it two-way, open the relation settings and turn on the toggle labeled `Show on` followed by the related database's name (here, `Show on Projects`). Give the new property on the other side a name, such as `Tasks`, check the preview, and click `Add relation`. Notion now creates two properties, one in each database, that stay in sync: add a project to a task and the task shows up in that project's `Tasks` column, and the other way round.
+
+A rollup in Projects needs the relation to be visible from Projects, so turn the toggle on for this example.
+
+## Self-relations: linking a database to itself
+
+A relation can also point back at its own database. In Tasks, for instance, you may want one task to block or follow another.
+
+1. Create a new relation property in Tasks.
+2. Search for and choose the Tasks database itself. Notion labels it `This database`.
+3. Decide on `Two-way relation`.
+
+With the toggle off you get a single property that can work in both directions: add Task B to Task A, and Task A can appear on Task B. If you want each direction to have its own name, turn on `Two-way relation` and name the pair, for example `Next task` and `Previous task`. Add Task B to Task A's `Next task`, and Task A appears in Task B's `Previous task` automatically. If you do not need to see one of the two, click its name in the database and choose `Hide in view`.
+
+## Create a rollup step by step
+
+With the two-way relation in place, go to **Projects**.
+
+1. Add a new property and choose `Rollup` from the property type menu. Name it `Task count`.
+2. Click a cell in the new column. Notion asks for the relation to roll up, the property on the related pages, and the calculation.
+3. Pick the `Tasks` relation, any property (for example `Name`), and the calculation `Count all`.
+
+Every project now shows how many tasks are linked to it. Repeat for two more rollups:
+
+- `Last deadline`: relation `Tasks`, property `Due`, calculation `Latest date`.
+- `Percent done`: relation `Tasks`, property `Completed on`, calculation `Percent not empty`. Because `Completed on` is only filled for finished tasks, this is the share of tasks that are done.
+
+### Which calculations are available
+
+The options depend on the type of the property you roll up.
+
+- **Any property:** `Show original` (lists the related pages, the same as the relation itself), `Show unique values`, `Count all`, `Count values`, `Count unique values`, `Count empty`, `Count not empty`, `Percent empty`, `Percent not empty`.
+- **Number properties only:** `Sum`, `Average`, `Median`, `Min`, `Max`, `Range`.
+- **Date properties only:** `Earliest date`, `Latest date`, `Date range`.
+
+You can also total a rollup column across the whole database in a table or board. Click the rollup property, hover over `Calculate`, then `More options`, and choose `Sum` or another option. In the example, summing `Task count` gives the number of tasks attached to any project.
+
+## When a formula is the better tool
+
+A rollup applies one calculation to one property. When you need a condition, a formula that reads the relation directly is often cleaner. In Notion formulas, a relation property is a list of pages, and list functions such as `filter`, `every` and `length` work on it, with `current` standing for each related page.
+
+This formula in Projects returns the share of tasks whose `Done` box is checked, and returns 0 for a project with no tasks:
+
+```
+if(prop("Tasks").length() == 0, 0, prop("Tasks").filter(current.prop("Done")).length() / prop("Tasks").length())
+```
+
+Shown as a percent, it matches the rollup but reads the checkbox, so the `Completed on` date is not needed. A quick way to choose:
+
+- **Relation**: you want to see and click through to the connected pages.
+- **Rollup**: you want one standard summary (a count, a sum, a latest date) of one property.
+- **Formula on the relation**: you need a condition or arithmetic across several properties.
+
+## Common mistakes
+
+- **Looking for the rollup first.** Without a relation in that database, the rollup has nothing to read. Create the relation, then the rollup.
+- **Leaving the relation one-way.** If the relation was created in Tasks without `Show on Projects`, Projects has no relation to roll up. Turn the toggle on.
+- **Expecting Sum on a non-number.** `Sum`, `Average` and the rest only appear for number properties. Rolling up a text or select property will only offer counts and percents.
+- **Sorting a rollup that shows pages.** Rollups can only be sorted when they output a number. `Show original` cannot be sorted.
+
+## Limits to know
+
+- **No rollup of a rollup.** Notion does not allow it, because it could create loops. Roll up the underlying property instead.
+- **Duplicating breaks the pair.** If you duplicate a database that has a two-way relation, the copy's relation becomes one-way. You can switch it back to two-way afterwards.
+- **CSV round trips lose relations.** Exported relations become plain text URLs, and importing that CSV back does not rebuild them.
+- **Sharing.** A page shared as `Anyone with link` can be reached by people who did not get the link when it uses a two-way relation to a page that is shared more broadly. Check both sides before you publish.
+
+## FAQ
+
+**Do I need a relation to use a rollup?**
+Yes. A rollup reads values through a relation property in the same database.
+
+**Can a relation connect pages in the same database?**
+Yes. Choose the current database when creating it. Notion calls this `This database`.
+
+**Why do I only see one side of my relation?**
+It was created one-way. Turn on `Show on` with the other database's name in the relation settings.
+
+**How do I find pages that link to a page without a relation?**
+Mentions and links show up as backlinks. See [how Notion backlinks work](/blog/notion-backlinks).
+
+## Seeing all relations at once
+
+Each relation column shows one database's links, so the overall web of who points at whom stays in your head. Notion-mind is a separate app we make that draws a workspace as a graph, with relations as dotted lines and database membership as solid ones. It only reads; it does not change your pages. If you are building a [second brain in Notion](/blog/notion-second-brain), it can help you spot pages nothing links to.
 
 ![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-See the web your own relations make.
 
 <Cta to="login" />

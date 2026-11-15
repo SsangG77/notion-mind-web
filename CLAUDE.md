@@ -141,15 +141,16 @@ src/
 - 노션 API rate limit ~3req/s → 초기 동기화는 부분 렌더
 
 ## 검색 노출 (2026-10-08)
-- 기준 주소 `https://notion-mind.com`, 색인 대상은 `lib/seo.ts` 의 `PUBLIC_PATHS` 9개 × 두 언어 = 18개. `/graph`, `/dev`, `/admin` 은 robots.txt 차단 + noindex
+- 기준 주소 `https://notion-mind.com`, 색인 대상은 `lib/seo.ts` 의 `PUBLIC_PATHS` 13개 × 두 언어 = 26개. `/graph`, `/dev`, `/admin` 은 robots.txt 차단 + noindex
 - 페이지 메타데이터는 `pageMeta(lang, path)` 한 곳에서 나온다 — 제목, 설명, 자기 참조 canonical, hreflang(en/ko/x-default), OG, 트위터 카드. 새 공개 페이지를 만들면 `PUBLIC_PATHS` 와 `META` 에 추가하고 `generateMetadata` 에서 `pageMeta` 를 부른다
 - 검색 결과 노출 문구는 `lib/seo.ts` 의 `META` 에 둔다(화면 사전 `i18n.ts` 와 분리 — 길이 제약과 쓰임이 다름). 문구 가드 예외 파일
-- `app/sitemap.ts` 가 14개 주소를 `lastmod` 와 언어 대체 주소까지 생성. **`changefreq` 와 `priority` 는 넣지 않는다** — 구글이 무시한다고 공식 문서에 명시
+- `app/sitemap.ts` 가 공개 주소 전부를 `lastmod` 와 언어 대체 주소까지 생성. **`changefreq` 와 `priority` 는 넣지 않는다** — 구글이 무시한다고 공식 문서에 명시
 - 구조화 데이터는 Organization(layout)과 BreadcrumbList(문서, 법률 페이지)만. FAQPage 는 리치 결과가 정부와 보건 사이트 전용, HowTo 는 구글이 문서째 삭제, SoftwareApplication 은 `aggregateRating` 또는 `review` 가 있어야 자격 — 셋 다 지금은 소득 0 이라 안 넣음
 - 공유 카드(OG) 이미지는 `lib/ogCard.tsx` 가 그리고, 주소마다 그 폴더의 `opengraph-image.tsx` 가 제목을 넣어 부른다(이미지 파일 없음). 홈과 글이 같은 그림이면 외부에 올릴 때 구별이 안 되므로 글은 따로 만든다. 글꼴 파일을 안 받으려고 영문만 씀 — 한국어 주소도 영문 카드다. 도트 배경은 생성기가 지원하지 않아 안 그려짐
 - 검색어 글(`/blog`): 목록 `app/blog/page.tsx`, 글 `app/blog/<이름>/page.tsx` + `content/docs/<이름>.{ko,en}.mdx`. 목록 순서와 공개일은 `lib/seo.ts` 의 `BLOG_POSTS` 한 곳. 글 본문의 `<Cta to="demo|login" />` 는 `components/CtaBlock` 이고, MDX 는 언어를 모르므로 페이지가 언어를 묶어 넘긴다. ⚠️ 본문 이미지는 마크다운 문법으로 쓴다 — MDX 는 직접 쓴 `<img>` 태그를 그대로 내보내서 `next/image` 교체가 안 걸린다. 글 화면은 메뉴를 두지 않는다(나가는 길은 유도 버튼 둘 + 목록으로 돌아가는 링크 하나)
+- 글은 5개(마인드맵 만드는 법, 옵시디언 그래프뷰 비교, 관계형과 롤업, 백링크, 세컨드 브레인), 각 1,400단어 안팎의 노션 사용법 글. ⚠️ **짧은 글을 검색어마다 따로 만들지 않는다** — 280단어짜리 글 8개가 전부 로그인으로 끝나던 구성이 구글 스팸 정책의 doorway("Generating pages to funnel visitors into the actual usable … portion of a site")로 읽혀 애드센스가 "가치가 별로 없는 콘텐츠"로 거절했다(2026-11-15). 제품 언급은 글 끝 한 칸과 로그인 버튼 하나만. 합친 옛 주소 3개는 `next.config.ts` 에서 301
 - `public/robots.txt` 는 `/api`, `/graph`, `/dev`, `/admin`(양 언어)을 막고 맨 아래 `Sitemap:` 줄로 sitemap 위치를 알린다 — 구글은 이 줄의 주소가 전체 주소일 것을 요구
-- `npm run check:seo [주소]` — 14개 주소에 title, description, canonical, hreflang, og 가 다 있는지, sitemap 개수가 맞는지 검사. **완료 판정은 이 명령의 0건으로 한다.** 서버가 떠 있어야 해서 `lint` 에는 안 묶임
+- `npm run check:seo [주소]` — 공개 주소 전부에 title, description, canonical, hreflang, og 가 다 있는지, sitemap 개수가 맞는지 검사. **완료 판정은 이 명령의 0건으로 한다.** 서버가 떠 있어야 해서 `lint` 에는 안 묶임
 
 ## 명령
 - `npm run dev` / `npm run build` / `npm run lint` (리포 루트 = 웹 앱)

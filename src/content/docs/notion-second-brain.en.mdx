@@ -1,21 +1,109 @@
 # Notion second brain: where it stalls a few months in
 
-A second brain in Notion builds fine. It stalls a few months later. The notes have grown into the hundreds, and **you can no longer see what is tied to what**, so you fail to find things you know you wrote and write them again. It is the most common complaint from people who run a second brain in Notion.
+A second brain in Notion is easy to start. The first weeks feel productive: you capture articles, meeting notes and half-formed ideas, and everything has a place. The trouble shows up a few months later, once the notes run into the hundreds. You search for something you know you wrote, cannot find it, and write it again. Some notes sit in projects that ended long ago. Others were never connected to anything.
 
-Sorting into PARA folders (Projects, Areas, Resources, Archives — the frame Tiago Forte laid out) settles **where a note goes**. How notes connect to each other inside that is a different question. Notion already records those connections as relation properties, subpages and database membership. The problem is not the record but that **there is no screen that lays it all out at once**: tables and boards show one database at a time, as rows.
+This guide walks through a setup that holds up past that point: PARA built as linked databases, an inbox with a weekly review, a zettelkasten-style note database, and the three symptoms of a stalling system, with a fix for each.
 
-So the symptoms of a growing second brain look alike.
+## The two questions a second brain has to answer
 
-- A note you definitely wrote and cannot find, because you forget which project it went under
-- The same topic started twice in two different folders
-- Material you linked with a relation once and forgot, left connected to nothing
+Every note raises two separate questions.
 
-Better filing does not fix this. Making the connections you already have **visible** does.
+- **Where does it go?** This is filing. PARA, the frame Tiago Forte laid out, answers it with four buckets: Projects, Areas, Resources and Archives.
+- **What is it connected to?** This is linking. A note about spaced repetition might matter to a language project, a teaching area and a reading list at once.
 
-Notion-mind reads those connections and draws the whole second brain as one graph. Notes and databases are nodes, membership and subpages are solid lines, relations are dotted. Hover a note and only its neighbourhood stays sharp; one filter leaves only the notes no relation touches. All three symptoms above show up on that screen. It is rebuilt from the workspace each time you open it, so there is nothing to maintain.
+Most Notion second brains handle the first question well and the second barely at all. That gap is what causes the stall, so the setup below builds in links from day one.
+
+## Step 1: Build PARA as databases, not folders
+
+You can build PARA as four nested pages, but databases scale better because you can filter, sort and relate them.
+
+1. Create a page called **Second Brain** and add three full-page databases inside it: **Projects**, **Areas** and **Notes**.
+2. In **Projects**, add a `Status` property with options such as Active, On hold and Done, plus a `Date` property for the deadline.
+3. In **Areas**, keep it simple. Areas are ongoing responsibilities like Health, Finances or Team, with no end date.
+4. In **Notes**, add a `Type` select with options like Resource, Idea and Meeting. PARA's Resources live here as notes of type Resource.
+5. Treat Archives as a state, not a place. When a project is done, set its status to Done and hide it with a filter instead of moving pages around.
+
+Now connect them. Open **Notes**, add a new property, search for `Relation`, and pick **Projects**. Turn on the toggle labelled `Show on Projects` so the link appears on both sides, name the reverse property, and click `Add relation`. Repeat for **Areas**, and link **Projects** to **Areas** the same way.
+
+A worked example: the project "Learn Spanish to B1" belongs to the area "Personal growth". A note titled "Anki settings that worked" relates to that project. Open the project and you see the note; open the note and you see the project. Nothing had to be moved.
+
+## Step 2: Add an inbox and a weekly review
+
+Capture fails when every new note demands a filing decision. An inbox removes that friction.
+
+1. In **Notes**, add a checkbox property called `Processed`.
+2. Click `+` next to the existing view tab, choose `Table`, and name the view **Inbox**.
+3. Open the view settings, choose `Filter`, pick `Processed`, and show only unchecked items.
+
+Capture everything into this view without thinking. Once a week, empty it: give each note a type, relate it to a project or area, and tick `Processed`.
+
+To keep the review itself from slipping, make it recurring. Create a **Reviews** database, open the dropdown next to `New`, and select `+ New template`. Put your checklist in the template: empty the inbox, check each active project, archive what is finished. Then open the `•••` menu next to the template and set `Repeat` to weekly. Notion creates a fresh review page on that schedule.
+
+## Step 3: A zettelkasten inside the same system
+
+PARA files notes by where they are useful. A zettelkasten, the method Niklas Luhmann ran on paper slips, organizes ideas by how they connect. The two work well together: PARA for action, the zettelkasten for thinking.
+
+The core rules are short.
+
+- **One idea per note.** "Spacing beats cramming for long-term recall" is atomic. "Learning research" is a bucket.
+- **Write it in your own words**, so it still makes sense months later without the source open.
+- **Link every new note to at least one existing note.** The value comes from the links, not the individual cards.
+
+In Notion, do this inside **Notes** with a self-relation.
+
+1. Add a new property, choose `Relation`, and select the **Notes** database itself. It shows as `This database`.
+2. Name it **Related notes**. With `Two-way relation` turned off, one property works in both directions: add note B to note A, and note A also shows up on note B.
+3. If you want direction, such as **Leads to** and **Follows from**, turn `Two-way relation` on to get two separate properties.
+
+For links inside the text, type `@` or `[[` and start typing a page name. Each mention creates a backlink automatically, shown as a backlinks count under the linked page's title. Relations suit links you want to filter on; mentions suit links that need a sentence of context. More on both in [relations in Notion](/blog/notion-relation-property) and [how backlinks work](/blog/notion-backlinks).
+
+## Why it stalls: three symptoms and their fixes
+
+### Symptom 1: Duplicates
+
+You write "Spaced repetition" in March and "Spacing effect notes" in June. Neither knows about the other.
+
+- Search before you create. Database search, the magnifier icon at the top of a database, looks at page titles and properties.
+- Title atomic notes as claims ("Spacing beats cramming") rather than topics. Claims collide less, and a repeated claim is easy to spot.
+- During the weekly review, sort Notes by title and scan for near-matches. Merge by moving content into one page and linking the other to it.
+
+### Symptom 2: Orphan notes
+
+An orphan has no project, no area and no related notes. It is filed, so it feels safe, but nothing will ever lead you back to it.
+
+- Build an **Orphans** view. In Notes, create a new view, open `Filter`, choose `Add advanced filter`, and add three conditions joined with `And`: **Projects** is empty, **Areas** is empty, **Related notes** is empty.
+- Make that view part of the weekly review. Link each orphan to something or delete it. A long list means links are being skipped at capture time.
+- This view only catches missing relations. A note that is only @-mentioned elsewhere still shows up here, because mentions are not properties.
+
+### Symptom 3: Unclear structure
+
+After a few months you can no longer say which areas are busy, which projects quietly died, or where a topic actually lives.
+
+- Add a board view to **Projects** grouped by `Status`, so stalled projects sit visibly in one column.
+- Archive by status, not by moving pages. Moving breaks your mental map; a filter does not.
+- Keep areas few. An area with no new notes in months may belong in the archive.
+- Write a short index page for each big topic that links its key notes in reading order.
+
+## Limits worth knowing
+
+- Database views show one database at a time, as rows or cards. Notion has no built-in view that lays out every note and its links across databases at once.
+- Exporting a database to CSV turns relation values into plain text URLs, and re-importing that CSV does not restore the links.
+
+## FAQ
+
+**Do I need PARA to build a second brain in Notion?**
+No. PARA is one answer to "where does this go." Any structure works if every note also gets at least one link.
+
+**Relations or @mentions for links between notes?**
+A relation when you want to filter or count links, as in the orphans view. An @mention when the link needs explaining inside a sentence. Many people use both.
+
+**How many databases should I start with?**
+Fewer than you think. Projects, Areas and one Notes database cover most needs. Splitting notes across many databases makes linking harder.
+
+## Seeing the links
+
+If you want to see the whole system at once, Notion-mind is a tool we make that reads relations, mentions and subpages and draws them as one graph, with a filter for notes no relation touches.
 
 ![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-See what shape your second brain is in right now, and where the gaps are.
 
 <Cta to="login" />

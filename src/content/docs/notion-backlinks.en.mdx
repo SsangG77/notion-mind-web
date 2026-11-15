@@ -1,19 +1,116 @@
 # Notion backlinks: where they show, and why they sometimes don't
 
-Backlinks are **the list of other pages that point at the page you are on**, and they sit just above the page title as "N backlinks". On a database page they appear with the properties. There is nothing to switch on: the moment another page @-mentions or links to this one, the backlink appears.
+A backlink in Notion is the reverse side of a link. When page B mentions page A, page A notes that B points at it. You never create backlinks by hand; Notion keeps the list for you. This guide covers how they are created, where to find them, the setting that changes how they look, why one goes missing, and how to use them on purpose.
 
-If you are not seeing one, it is usually one of three things.
+## What creates a backlink
 
-- **Nothing links here yet.** A subpage, or a page sitting in the same database, is membership rather than a link, so it does not count as a backlink
-- **The tie is a relation property.** A relation is a property, not a backlink. That connection shows in the property, not in the backlink list
-- **Permissions.** A link from a page you cannot access does not appear in your list. A link from a page only you can see shows to others as `Private`
+Notion's help center says it plainly: backlinks are created automatically every time you @-mention a page. There are three shortcuts for putting that kind of inline page link into a paragraph:
 
-That part is Notion's job and it works. The limit is elsewhere. Backlinks are **one page at a time**. They show what points here, not where those pages lead next, and not what the whole looks like; for that you open pages one by one and stitch it together in your head. Membership and relations are outside the list from the start.
+1. Type `@` and start typing the page name, then pick the page from the menu.
+2. Type `[[` and start typing the page name, then pick it from the menu.
+3. Type `+` and start typing the page name, then pick it from the menu.
 
-Notion-mind draws all three on one screen. Subpages and database membership are solid lines, relation properties are dotted, and hovering a node keeps only the connections in and out of that page while the rest dims. It is the backlink panel, read as a map instead of one page at a time.
+All three drop an inline link into your text, and the linked page now lists yours in its backlinks.
+
+There is also a block called `Link to page`, which you add with the `/link` slash command or from the `+` menu to the left of a block. It behaves differently. Notion describes it as working "kind of like creating a sub-page": the linked page shows up in your sidebar under the page where you placed the block. An @-mention does not do that. It works more like a hyperlink and never changes where the page sits in the sidebar.
+
+So when your goal is a backlink and nothing else, use an inline mention. Use `Link to page` when you also want that page to appear in the sidebar under the current one.
+
+## Where the backlink list appears
+
+On a regular page, backlinks show up above the page title as a count, for example "3 backlinks". Click the count to open the list, then click an entry to jump there. If a page has no backlinks, nothing appears at all.
+
+On a page inside a database, the backlink count sits with the page's properties.
+
+## The setting that controls how backlinks look
+
+For database pages, the backlink display is part of the database's page layout. To change it on desktop or web:
+
+1. Open the database as a full page (not inline) and click `•••` at the top.
+2. Open `Appearance & layout` and select `Customize layout`.
+3. Click the `Heading` area of the layout.
+4. Open the dropdown next to `Backlinks` and pick `Always show`, `Show on hover`, or `Off`.
+5. Click `Apply to all pages`.
+
+You need at least `Can edit` access to the database to build a layout, and a layout applies to every page in that database.
+
+`Off` only hides the display. The links themselves still exist, and the pages that mention this one still point to it.
+
+## Why a backlink is missing
+
+When you expect a page to list a backlink and it does not, check these causes in order.
+
+**No link has been made yet.** The most common case. Writing a page's name as plain text does nothing. It only becomes a link when you pick the page from the `@`, `[[` or `+` menu and the name turns into a clickable mention.
+
+**The connection is a relation property.** A relation links pages from two databases through a property. That link lives in the property field, not in the backlink list. If you connected "Atomic Habits" to the "Habits" topic through a relation, look at the relation property, not the backlink count. Relations are also one-way by default: the other database only gets a matching property if you switch on the toggle labeled `Show on` followed by the related database name when you create the relation.
+
+**The page is a subpage.** Putting a page inside another page makes it a child. That is a place in the hierarchy, not a link, so it does not appear as a backlink. The parent shows the child in its body and in the sidebar instead.
+
+**Permissions.** You only see backlinks from pages you have access to. A backlink from a page that only you can see shows to other people as `Private`, and nobody can open a page through a backlink if they lack access to it. Two people can look at the same page and see different backlink lists.
+
+## Backlinks, relations and subpages compared
+
+These three tools all connect pages, but they answer different questions.
+
+| | Backlink | Relation | Subpage |
+|---|---|---|---|
+| How it is made | Mention a page inline | Add a relation property and pick pages | Create a page inside another page |
+| Where you see it | Above the title, or with database properties | In the property field | In the parent's body and the sidebar |
+| Direction | Automatic reverse of a mention | One-way unless you turn on the two-way toggle | Parent to child |
+| Works across databases | Any page you can mention | Between databases | Any page |
+| Good for | Loose references in writing | Structured links you want to filter and roll up | Organizing where a page lives |
+
+A page can have all three at once. A book in a reading list database can be a row (its database), relate to an "Authors" database (relation), and be mentioned in a weekly review note (backlink).
+
+## Using backlinks on purpose
+
+Backlinks pay off when you design for them rather than waiting for them to appear.
+
+### Topic hub pages
+
+Create one page per recurring topic, such as "Habits", "Pricing" or "Hiring". Keep the page short, maybe a one-line definition. Then, every time you write anything that touches the topic, mention the hub inline. Over time the hub's backlink list becomes an index of every note, meeting and draft that discussed it, without you maintaining a list.
+
+### Daily notes that point to topics
+
+In a daily journal or meeting log, mention topic hubs and project pages as you write. A daily note might say "Talked with design about @Onboarding redesign, pricing question parked under @Pricing." Later, the backlinks on "Onboarding redesign" list every day it came up.
+
+### A worked example: a reading list
+
+Say you have a "Reading list" database and a few topic hub pages.
+
+1. While reading "Atomic Habits", you write notes in its page and mention the "Habits" and "Productivity" hubs.
+2. In your weekly review page, you write "Finished @Atomic Habits, start @Deep Work next."
+3. Now "Atomic Habits" lists the weekly review in its backlinks, and "Habits" lists the book.
+
+No relation property or new database was needed.
+
+## Common mistakes
+
+- **Typing names instead of mentioning them.** Plain text never becomes a backlink.
+- **Using `Link to page` everywhere.** It also files the linked page under the current page in the sidebar, which can clutter your sidebar if you only wanted a reference.
+- **Turning backlinks `Off` in a layout and forgetting.** It applies to every page in that database, so the count disappears for all of them.
+
+## Limits
+
+Backlinks answer one question for one page: what points here. They do not show where those pages lead next or the shape of the whole workspace; to follow a chain you open pages one at a time. They also leave out subpages and relations, which you check in their own places.
+
+## FAQ
+
+**Do backlinks need to be turned on?**
+No. Notion creates them automatically whenever you mention a page. Database layouts can hide them with the `Off` option, but that does not remove the links.
+
+**Why does a coworker see a different backlink list than I do?**
+Backlinks respect permissions. Each person only sees backlinks from pages they have access to, and links from your private pages show to others as `Private`.
+
+**Is a relation the same as a backlink?**
+No. A relation is a database property you fill in on purpose. A backlink is the automatic reverse of an inline mention. See [the relation property guide](/blog/notion-relation-property) for how relations work.
+
+For a bigger picture of connecting notes, read [building a second brain in Notion](/blog/notion-second-brain) or [how Notion compares with Obsidian's graph view](/blog/notion-vs-obsidian-graph-view).
+
+## Seeing all the links at once
+
+Backlinks cover mentions. For the other two kinds of connection, Notion-mind draws a workspace as a graph: subpages and database membership as solid lines, relations as dotted lines, so you see the structure in one view instead of one page at a time. Hovering a node keeps only its connections in focus. It is read-only and free for up to 1,000 pages.
 
 ![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-To see which page is linked from where in one look, open your own workspace.
 
 <Cta to="login" />
