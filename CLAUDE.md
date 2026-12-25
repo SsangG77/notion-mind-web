@@ -6,6 +6,7 @@
 - Next.js (TypeScript · App Router · Tailwind · src/)
 - 그래프: Sigma.js v3 + graphology + graphology-layout-forceatlas2 (web worker) + @react-sigma/core
 - 백엔드: Next.js API Routes + Supabase (Postgres, 프로젝트 `notion-mind` 서울 리전 jqebviioxtnjfpmhmsqz). 노션 토큰은 서버에 저장 안 함(암호화 쿠키만). Supabase 테이블은 `subscriptions`, `workspace_settings`, `cancellation_feedback`, `workspaces`(가입과 마지막 접속), `workspace_visits`(일별 방문) — 전부 RLS 켜고 정책 없음, 서버가 secret 키(`SUPABASE_SERVICE_ROLE_KEY`, 새 형식 sb_secret_)로만 접근
+- Supabase 일시정지 방지: 무료 플랜은 7일간 DB 요청이 적으면 멈춘다. `vercel.json` 의 Vercel Cron 이 하루 1회(UTC 0시) `/api/cron/keepalive` 를 불러 `lib/keepalive.ts` `pingDatabase`(workspaces 개수 조회, 읽기 전용)를 돌린다. 인증은 `CRON_SECRET`(Vercel 이 `Authorization: Bearer` 로 붙임) — 미설정이면 401 이라 조회가 안 나가니 Vercel 환경 변수에 꼭 넣을 것. 예약은 프로덕션 배포에만 적용
 - 결제: Paddle Billing (판매대행 MoR — 한국 사업자는 Stripe 직접 가입 불가, 정산 USD/Payoneer, KRW 불가). 샌드박스 계정 별도(sandbox-vendors.paddle.com, 키 `PADDLE_SANDBOX_*` 로 `.env` 에 병기). 코드는 `NEXT_PUBLIC_PADDLE_ENV` 하나로 환경 결정 — Vercel Production 값을 sandbox 로 두면 사이트 전체가 테스트 모드(테스트 카드 4242). 라이브 심사(02) 통과됨(2026-09-29). 광고: Google AdSense
 - 배포: Vercel (프로젝트 `ssangg77s-projects/notion-mind-web`, CLI `npx vercel deploy --prod`). 정식 주소 https://notion-mind.com (Cloudflare Registrar, A 레코드 76.76.21.21, DNS only). www·notion-mind-web.vercel.app 은 정식 주소로 308 리디렉션. 시크릿은 Vercel 환경변수(Production·Preview)로만 — `.vercelignore` 가 `.env` 업로드 차단. GitHub 자동 배포는 미연결(Vercel GitHub 앱 권한 필요)
 
