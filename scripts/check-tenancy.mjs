@@ -64,6 +64,17 @@ const checks = [
     require: /mode === "refresh"[\s\S]*\.update\(row\)\.eq\("user_id", userId\)/,
   },
   {
+    file: "src/lib/accountDeletion.ts",
+    name: "탈퇴는 구독을 해지한 뒤에 자료를 지운다",
+    // 먼저 지우면 해지가 실패했을 때 구독 번호를 잃어 결제가 계속된다.
+    require: /subscriptions\.cancel\([\s\S]*rpc\("delete_account"/,
+  },
+  {
+    file: "src/app/api/billing/webhook/route.ts",
+    name: "웹훅은 탈퇴한 계정의 구독 행을 되살리지 않는다",
+    require: /accountExists\(userId\)[\s\S]*await upsertSubscription\(/,
+  },
+  {
     file: "src/features/graph/components/LayoutManager.tsx",
     name: "저장된 핀 좌표를 유한수인지 보고 쓴다",
     // 숫자가 아니면 시뮬레이션이 NaN 으로 번져 그래프가 통째로 안 그려진다.
@@ -88,6 +99,12 @@ const leakScan = {
 };
 
 const findings = [];
+
+// 매일 도는 삭제가 "지금 Pro 인지" 를 SQL 로 따로 판정한다. 어긋나면 이용 중인 사람의 설정을 지운다
+const quoted = (s) => [...(s ?? "").matchAll(/["'](\w+)["']/g)].map((m) => m[1]).sort().join();
+const appPro = quoted(readFileSync("src/lib/billing.ts", "utf8").match(/PRO_STATUSES = new Set\(\[(.*?)\]/)?.[1]);
+const sqlPro = quoted(readFileSync("scripts/data-retention.sql", "utf8").match(/b\.status in \((.*?)\)/)?.[1]);
+if (!appPro || appPro !== sqlPro) findings.push(`scripts/data-retention.sql: Pro 상태 목록이 billing.ts 와 다름 (${sqlPro} / ${appPro})`);
 for (const c of checks) {
   const raw = readFileSync(c.file, "utf8");
   const body = raw

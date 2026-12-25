@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EventName, type EventEntity } from "@paddle/paddle-node-sdk";
 import { paddle } from "@/lib/paddle";
+import { accountExists } from "@/lib/accounts";
 import { upsertSubscription } from "@/lib/billing";
 
 // Paddle 웹훅. 2xx 만 "전달됨" — 검증 실패든 DB 실패든 전부 500 으로 재시도 유도.
@@ -38,6 +39,11 @@ async function handle(event: EventEntity) {
   if (!userId) {
     console.error("subscription without user_id custom_data:", sub.id);
     return; // 우리 유저와 못 잇는 이벤트 — 재시도해도 같으니 200 으로 끝냄
+  }
+  // 탈퇴가 구독을 해지하면 그 알림이 자료를 지운 뒤에 온다 — 저장하면 지운 행이 되살아난다
+  if (!(await accountExists(userId))) {
+    if (sub.status !== "canceled") console.error("live subscription for a deleted account:", sub.id);
+    return;
   }
   // UPSERT = 같은 이벤트가 여러 번 와도 결과 동일(멱등). 순서 뒤집혀도 마지막 상태로 수렴
   await upsertSubscription({

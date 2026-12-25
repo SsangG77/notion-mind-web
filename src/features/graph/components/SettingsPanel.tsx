@@ -112,6 +112,18 @@ export default function SettingsPanel({
     await fetch("/api/auth/disconnect", { method: "POST" }).catch(() => {});
     window.location.assign("/");
   };
+  const [deleting, setDeleting] = useState(false);
+  const onDeleteAccount = async () => {
+    if (!confirm(t.deleteAccountConfirm(plan === "pro"))) return;
+    setDeleting(true);
+    const res = await fetch("/api/account", { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      setDeleting(false);
+      alert(t.deleteAccountFailed);
+      return;
+    }
+    window.location.assign("/");
+  };
   const lockDev = async () => {
     await fetch("/api/dev", {
       method: "POST",
@@ -355,17 +367,25 @@ export default function SettingsPanel({
               ))}
             </span>
           </div>
-          {/* 로그아웃 — 목록 마지막, 파괴적 액션 = 빨간 텍스트 + 확인 단계 (HIG) */}
+          {/* 로그아웃과 탈퇴 — 목록 마지막, 파괴적 액션 = 빨간 텍스트 + 확인 단계 (HIG) */}
           <a
             data-testid="logout_button"
             href="/api/auth/logout"
             onClick={(e) => {
               if (!window.confirm(t.logoutConfirm)) e.preventDefault();
             }}
-            className="block px-4 py-3 text-sm text-[#D44C47] hover:bg-[#F4F3EF] dark:hover:bg-[#35342F]"
+            className="block border-b border-[#E9E9E7] px-4 py-3 text-sm text-[#D44C47] hover:bg-[#F4F3EF] dark:border-[#2F2F2F] dark:hover:bg-[#35342F]"
           >
             {t.logout}
           </a>
+          <button
+            data-testid="delete_account_button"
+            disabled={deleting}
+            onClick={onDeleteAccount}
+            className="block w-full px-4 py-3 text-left text-sm text-[#D44C47] hover:bg-[#F4F3EF] disabled:opacity-50 dark:hover:bg-[#35342F]"
+          >
+            {t.deleteAccount}
+          </button>
         </div>
 
         <div className="shrink-0 border-t border-[#E9E9E7] p-3 dark:border-[#2F2F2F]">

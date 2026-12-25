@@ -239,6 +239,13 @@ const ko = {
   disconnectNotionHint: "서버에 보관한 접근 토큰을 즉시 삭제합니다",
   disconnect: "해제",
   disconnectConfirm: "연결을 해제할까요? 다시 연결하려면 노션 페이지를 다시 고르게 됩니다",
+  deleteAccount: "회원 탈퇴",
+  deleteAccountConfirm: (pro: boolean) =>
+    "탈퇴할까요? 계정, 노션 연결, 저장한 설정을 바로 삭제하며 되돌릴 수 없습니다. 노션의 페이지는 그대로 남습니다." +
+    (pro
+      ? "\n\nPro 이용도 바로 끝나고 남은 기간은 사라집니다. 결제한 구독은 함께 해지되며, 환불은 환불 정책에 따라 따로 요청해야 합니다."
+      : ""),
+  deleteAccountFailed: "탈퇴를 마치지 못했습니다. 잠시 뒤 다시 시도하거나 문의 메일로 알려 주세요",
   signInNote: "어느 기기에서든 같은 계정으로 들어옵니다",
   noSignup: "노션 계정으로 로그인합니다 — 별도 가입 없음",
   agreePrefix: "계속하면 ",
@@ -476,6 +483,13 @@ const en: Shape = {
   disconnectNotionHint: "Deletes the access token we hold on the server",
   disconnect: "Disconnect",
   disconnectConfirm: "Disconnect? Reconnecting means picking your Notion pages again",
+  deleteAccount: "Delete account",
+  deleteAccountConfirm: (pro: boolean) =>
+    "Delete your account? Your account, Notion connection and saved settings are deleted right away and cannot be restored. Your pages in Notion are not affected." +
+    (pro
+      ? "\n\nPro ends right away and the remaining time is lost. A paid subscription is cancelled too. Refunds are separate and follow the refund policy."
+      : ""),
+  deleteAccountFailed: "Could not finish deleting your account. Please try again in a moment or email us",
   signInNote: "Sign in once, open it on any device",
   noSignup: "Sign in with your Notion account — no separate signup",
   agreePrefix: "By continuing you agree to the ",

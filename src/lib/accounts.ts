@@ -23,6 +23,13 @@ export async function upsertUser(id: string, email: string): Promise<void> {
   if (error) throw new Error(`app_users upsert failed: ${error.message}`);
 }
 
+/** 세션 쿠키는 1년 가므로, 탈퇴한 뒤에도 다른 기기에는 남아 있다. 계정에 새로 매달기 전에 확인한다 */
+export async function accountExists(userId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin().from("app_users").select("id").eq("id", userId).maybeSingle();
+  if (error) throw new Error(`app_users read failed: ${error.message}`);
+  return data !== null;
+}
+
 /**
  * 연결 저장. `mode: "refresh"` 는 **이미 있는 행만 갱신**한다.
  *

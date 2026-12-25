@@ -4,7 +4,7 @@ import PricingView from "@/features/billing/components/PricingView";
 import PricingDetails from "@/features/billing/components/PricingDetails";
 import AdBanner from "@/components/AdBanner";
 import { currentPlan } from "@/lib/plan.server";
-import { currentUserId } from "@/lib/session.server";
+import { currentUserId, sessionState } from "@/lib/session.server";
 import { currentLang } from "@/lib/lang.server";
 import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -21,7 +21,8 @@ export default async function PricingPage({
 }) {
   const jar = await cookies();
   const workspaceId = jar.get("nm_ws")?.value;
-  const userId = (await currentUserId()) ?? undefined;
+  // 탈퇴한 계정의 쿠키로 결제하면 돈은 나가고 Pro 는 안 붙는다. 없는 계정은 로그인 전으로 본다
+  const userId = (await sessionState()) === "anonymous" ? undefined : ((await currentUserId()) ?? undefined);
   const { plan, promoUntil } = await currentPlan((await searchParams).dev);
   return (
     <div className="flex min-h-screen flex-col bg-white nm-dotgrid text-[#37352F] dark:bg-[#191919] dark:text-[#EDEDEC]">

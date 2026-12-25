@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeCode } from "@/lib/notion";
-import { saveConnection } from "@/lib/accounts";
+import { accountExists, saveConnection } from "@/lib/accounts";
 import { readUid, UID_COOKIE } from "@/lib/session";
 import { touchWorkspace } from "@/lib/analytics";
 
@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
   if (!userId) return fail("sign_in_first");
 
   try {
+    if (!(await accountExists(userId))) return fail("sign_in_first");
     const token = await exchangeCode(code);
     await saveConnection(userId, token);
     // 가입(첫 접속)과 마지막 접속 기록 — 실패해도 로그인은 계속
