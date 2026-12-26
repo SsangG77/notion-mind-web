@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { EMPTY_SETTINGS, getWorkspaceSettings, putWorkspaceSettings, type WorkspaceSettings } from "@/lib/billing";
+import { getWorkspaceSettings, putWorkspaceSettings, type WorkspaceSettings } from "@/lib/billing";
 import { planFor } from "@/lib/plan.server";
 import { getConnection } from "@/lib/accounts";
 import { readUid, UID_COOKIE } from "@/lib/session";
@@ -21,15 +21,17 @@ async function callerWorkspace(req: NextRequest): Promise<string | null> {
   }
 }
 
-// Pro 전용 영구 설정. Free 는 GET 빈 값 / PUT 403 — 클라이언트는 세션 한정으로 동작
+// Pro 전용 영구 설정. Free 는 클라이언트가 부르지 않는다(세션 한정)
+// ⚠️ 못 읽었으면 빈 값이 아니라 오류를 준다 — 빈 값을 주면 저장된 게 없는 줄 알고 다음 저장에서 기존 핀과 숨김을 덮어쓴다
 export async function GET(req: NextRequest) {
   const ws = await callerWorkspace(req);
-  if (!ws || (await planFor(req)) !== "pro") return NextResponse.json(EMPTY_SETTINGS);
+  if (!ws) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if ((await planFor(req)) !== "pro") return NextResponse.json({ error: "pro_only" }, { status: 403 });
   try {
     return NextResponse.json(await getWorkspaceSettings(ws));
   } catch (e) {
     console.error(e);
-    return NextResponse.json(EMPTY_SETTINGS);
+    return NextResponse.json({ error: "read_failed" }, { status: 502 });
   }
 }
 

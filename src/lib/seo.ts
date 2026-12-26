@@ -38,7 +38,7 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
     "/guide": {
       title: "Guide",
       description:
-        "From signing in with Notion to reading the graph, dragging and pinning nodes, the detail panel and the plans.",
+        "From signing in and connecting Notion to reading the graph, dragging and pinning nodes, the detail panel and the plans.",
     },
     "/faq": {
       title: "Common questions",
@@ -68,7 +68,7 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
     "/blog/how-to-make-mind-map-in-notion": {
       title: "How to make a mind map in Notion",
       description:
-        "Notion has no mind map feature, so there are two ways: nested toggles, or an embedded Miro or Excalidraw board. The steps for each, what each one cannot do, and what to use for pages you already wrote.",
+        "Notion has no mind map view, but there are three ways to build one: toggles, an embedded Miro, Whimsical or Excalidraw board, or a linked database. Steps and limits for each.",
     },
     "/blog/notion-backlinks": {
       title: "Notion backlinks: where they show, and why they sometimes don't",
@@ -92,7 +92,7 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
     },
     "/guide": {
       title: "사용 가이드",
-      description: "노션 로그인부터 그래프 읽는 법, 노드 드래그와 핀 고정, 상세 패널, 요금제까지.",
+      description: "구글 로그인과 노션 연결부터 그래프 읽는 법, 노드 드래그와 핀 고정, 상세 패널, 요금제까지.",
     },
     "/faq": {
       title: "자주 묻는 질문",
@@ -120,7 +120,7 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
     "/blog/how-to-make-mind-map-in-notion": {
       title: "노션에서 마인드맵 만드는 법",
       description:
-        "노션에는 마인드맵 기능이 없어 토글로 흉내 내거나 Miro, Excalidraw 를 임베드하는 두 가지 방법뿐입니다. 각각의 순서와 한계, 이미 써 둔 페이지는 어떻게 보는지.",
+        "노션에는 마인드맵 보기가 없지만 만드는 방법은 세 가지입니다. 토글, Miro, Whimsical, Excalidraw 보드 임베드, 관계형으로 잇는 데이터베이스. 각각의 순서와 한계를 정리했습니다.",
     },
     "/blog/notion-backlinks": {
       title: "노션 백링크, 어디서 보고 왜 안 보이나",

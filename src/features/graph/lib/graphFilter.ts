@@ -18,8 +18,10 @@ export interface FilterState {
   showHierarchy: boolean;
   /** 접은 DB — 안의 페이지를 감춘다(DB 노드는 남김) */
   collapsed: ReadonlySet<string>;
-  /** 이 노드와 바로 엮인 것만 보기 */
+  /** 이 노드와 엮인 것만 보기 — 해제할 때까지 유지된다(호버와 달리 손을 떼도 안 풀림) */
   focus: string | null;
+  /** 엮인 것만 보기의 범위: 1 = 바로 이웃, 2 = 이웃의 관계형 이웃까지 */
+  focusDepth: 1 | 2;
 }
 
 export const DEFAULT_FILTER: FilterState = {
@@ -29,7 +31,27 @@ export const DEFAULT_FILTER: FilterState = {
   showHierarchy: true,
   collapsed: new Set(),
   focus: null,
+  focusDepth: 1,
 };
+
+/**
+ * 엮인 것만 보기에 남길 노드. 첫 단계는 엣지 종류를 안 가린다(소속 DB 도 "건드리는 것").
+ * 둘째 단계는 관계형만 따라간다 — 소속선까지 타면 DB 하나를 거쳐 그 안 페이지 전부가 딸려 와
+ * 다시 "털뭉치"가 된다.
+ */
+export function focusSet(graph: Graph, focus: string, depth: 1 | 2): Set<string> {
+  const keep = new Set<string>([focus]);
+  const first = graph.neighbors(focus);
+  for (const n of first) keep.add(n);
+  if (depth === 2) {
+    for (const n of first) {
+      graph.forEachEdge(n, (_e, attr, s, t) => {
+        if (attr.kind === "relation") keep.add(s === n ? t : s);
+      });
+    }
+  }
+  return keep;
+}
 
 /**
  * 왜 relation 만 세는가: DB 안의 페이지는 소속선(dbChild)이 항상 하나 붙으므로 차수로 세면
@@ -73,10 +95,15 @@ export function dbChildCount(graph: Graph, db: string): number {
   return n;
 }
 
-function passes(graph: Graph, id: string, type: unknown, s: FilterState): boolean {
-  const focus = s.focus && graph.hasNode(s.focus) ? s.focus : null;
-  if (focus === id) return true; // 기준 노드는 항상 보인다 — 무엇과 엮였는지 보려고 켠 것
-  if (focus && !graph.areNeighbors(id, focus)) return false;
+function passes(
+  graph: Graph,
+  id: string,
+  type: unknown,
+  s: FilterState,
+  focus: Set<string> | null,
+): boolean {
+  if (s.focus === id && focus) return true; // 기준 노드는 항상 보인다 — 무엇과 엮였는지 보려고 켠 것
+  if (focus && !focus.has(id)) return false;
   if (type === "database" ? !s.showDb : !s.showPage) return false;
   if (s.orphansOnly && !isOrphan(graph, id)) return false;
   if (s.collapsed.size > 0) {
@@ -88,9 +115,10 @@ function passes(graph: Graph, id: string, type: unknown, s: FilterState): boolea
 
 /** 상태대로 다시 거른다. 노드가 추가될 때마다 불러도 되도록 결과가 같으면 아무것도 안 바꾼다 */
 export function applyFilters(graph: Graph, s: FilterState) {
+  const focus = s.focus && graph.hasNode(s.focus) ? focusSet(graph, s.focus, s.focusDepth) : null;
   graph.forEachNode((id, a) => {
     if (a.hidden && !a.filteredOut) return; // 사용자가 숨긴 것 — 우리 소관이 아니다
-    const keep = passes(graph, id, a.nodeType, s);
+    const keep = passes(graph, id, a.nodeType, s, focus);
     if (!keep && !a.filteredOut) {
       graph.setNodeAttribute(id, "hidden", true);
       graph.setNodeAttribute(id, "filteredOut", true);

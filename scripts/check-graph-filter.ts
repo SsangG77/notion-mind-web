@@ -69,6 +69,15 @@ assert.equal(shown(g), "a,c", "다른 토글과 함께 걸린다");
 run(g, { focus: "gone" });
 assert.equal(shown(g), "a,b,c,db,loose", "없어진 기준 노드는 무시");
 
+// 7-2. 2단계 — 이웃의 관계형 이웃까지. 소속 DB 를 거쳐 형제 페이지(b)가 딸려 오면 안 된다
+g.addNode("far", { nodeType: "page" });
+g.addEdge("c", "far", { kind: "relation", hidden: true });
+run(g, { focus: "a" });
+assert.equal(shown(g), "a,c,db", `1단계에는 far 가 없어야 함(${shown(g)})`);
+run(g, { focus: "a", focusDepth: 2 });
+assert.equal(shown(g), "a,c,db,far", `2단계는 c 의 관계형 이웃 far 까지, b 는 빠짐(${shown(g)})`);
+g.dropNode("far");
+
 // 8. 소속선 끄기 — 관계형은 원래대로 숨긴 채(점선 레이어가 그림), 소속선만 꺼진다
 run(g, { showHierarchy: false });
 assert.equal(g.getEdgeAttribute("db", "a", "hidden"), true, "소속선이 꺼져야 함");
@@ -77,4 +86,4 @@ run(g, {});
 assert.equal(g.getEdgeAttribute("db", "a", "hidden"), false, "다시 켜면 소속선이 보여야 함");
 assert.equal(g.getEdgeAttribute("a", "c", "hidden"), true, "관계형은 그대로");
 
-console.log("✓ 그래프 거르기 21건 통과");
+console.log("✓ 그래프 거르기 23건 통과");

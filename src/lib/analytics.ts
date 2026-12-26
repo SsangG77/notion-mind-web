@@ -8,7 +8,7 @@ import { getPromoStats, type PromoStats } from "./promo";
  * 이용 지표 기록과 집계 — 관리자 대시보드(/admin) 전용.
  *
  * 기록 두 곳
- * - 노션 로그인(OAuth 콜백): workspaces 에 첫 접속(= 가입)과 마지막 접속
+ * - 노션 연결(OAuth 콜백): workspaces 에 첫 접속(= 가입)과 마지막 접속
  * - 그래프 첫 배치(/api/graph, cursor 없음): workspace_visits 에 (워크스페이스, 날짜) 한 줄 → 일별 활성 이용자
  *
  * 날짜는 모두 UTC 기준. 기록 실패는 호출 쪽에서 삼킨다 — 지표가 로그인이나 그래프를 막으면 안 된다.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSigma } from "@react-sigma/core";
 import { BLOCK, BLOCK_PRESS } from "@/components/blockStyle";
 import { useT } from "@/features/i18n/LangProvider";
@@ -26,8 +26,29 @@ export default function SearchPanel() {
         else pages++;
       });
     }
-    return { dbs, pages, orphans: filterOpen ? orphanCount(graph) : 0 };
+    return { dbs, pages };
   }, [filterOpen, sigma]);
+
+  // 첫 화면 칩의 고아 수 — 점진 로딩 중에도 따라 늘어야 하므로 그래프 변경마다 묶어서 다시 센다
+  const [orphans, setOrphans] = useState(0);
+  useEffect(() => {
+    const graph = sigma.getGraph();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const recount = () => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        setOrphans(orphanCount(graph));
+      }, 200);
+    };
+    const events = ["nodeAdded", "nodeDropped", "edgeAdded", "edgeDropped", "cleared"] as const;
+    events.forEach((e) => graph.on(e, recount));
+    recount();
+    return () => {
+      events.forEach((e) => graph.off(e, recount));
+      if (timer) clearTimeout(timer);
+    };
+  }, [sigma]);
 
   const allCollapsed =
     counts.dbs.length > 0 && counts.dbs.every((id) => filter.collapsed.has(id));
@@ -89,6 +110,19 @@ export default function SearchPanel() {
         </button>
       </div>
 
+      {/* 그래프의 실제 쓰임은 "안 엮인 것 찾기" — 필터 패널 안에 묻어 두지 않고 첫 화면에 꺼내 둔다 */}
+      {(orphans > 0 || filter.orphansOnly) && (
+        <button
+          data-testid="orphan_chip"
+          aria-pressed={filter.orphansOnly}
+          title={t.filterOrphansHint}
+          onClick={() => setFilter({ orphansOnly: !filter.orphansOnly })}
+          className={`${BLOCK} ${BLOCK_PRESS} mt-2 px-3 py-1.5 text-xs ${filter.orphansOnly ? "!bg-[#2383E2] text-white" : "hover:bg-[#F4F3EF] dark:hover:bg-[#35342F]"}`}
+        >
+          {t.orphanChip(orphans.toLocaleString())}
+        </button>
+      )}
+
       {results.length > 0 && (
         <ul className={`${BLOCK} absolute left-0 top-11 w-full overflow-hidden py-1 text-sm`}>
           {results.map((r) => (
@@ -128,7 +162,7 @@ export default function SearchPanel() {
             testId="filter_orphans_toggle"
             label={t.filterOrphans}
             hint={t.filterOrphansHint}
-            count={fmt(counts.orphans)}
+            count={fmt(orphans)}
             on={filter.orphansOnly}
             onToggle={() => setFilter({ orphansOnly: !filter.orphansOnly })}
           />

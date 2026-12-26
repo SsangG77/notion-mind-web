@@ -10,7 +10,7 @@ To verify: no EU Representative (Art. 27) appointed yet; Supabase region (Seoul 
 This Privacy Notice explains how Sangjin Cha, sole proprietor trading as Notion-mind ("we", "us", "our") collects, uses, and protects your personal data when you use Notion-mind (the "Service").
 
 Effective Date 2026-10-13
-Last Updated 2026-10-13
+Last Updated 2026-12-24
 
 ## 1. Controller and Contact
 
@@ -38,12 +38,20 @@ Source: Notion API, read on your request. This content is streamed to your brows
 Items: payment-provider customer ID, subscription ID, subscription status
 Source: Paddle, our payment provider
 
+### Settings (Pro subscribers only)
+Items: hidden nodes, pinned nodes, automatic sync setting
+Source: you, when you use these features
+
+### Optional data
+Items: event code with the dates it was used and expires; cancellation reason and comment
+Source: you, when you enter them in the Service
+
 ### Usage data
-Items: IP address, browser and device information, access timestamps, cookies
+Items: IP address, browser and device information, access timestamps, visit dates, cookies
 Source: automatic, when you use the Service
 
 ### Payment data
-Your name, email address, card details, and billing address entered at checkout are collected and processed directly by Paddle.com Market Ltd, which acts as Merchant of Record and independent controller for the transaction. We never receive or store your card details.
+Your name, email address, card details, and billing address entered at checkout are collected and processed directly by Paddle.com Market Ltd, which acts as Merchant of Record and independent controller for the transaction. We never receive or store your card details. To link the payment to your account, we send Paddle your Google account identifier and, if connected, your Notion workspace ID.
 
 We do not process any special categories of personal data (Article 9).
 
@@ -58,6 +66,10 @@ Legal basis: Contract (Art. 6(1)(b)); Legal obligation (Art. 6(1)(c)) for tax an
 ### Security, fraud and abuse prevention, error diagnosis
 Legal basis: Legitimate interests (Art. 6(1)(f))
 Specific legitimate interest: keeping the Service secure and operational and protecting other users' workspaces
+
+### Usage statistics and service improvement (visit dates, optional cancellation feedback)
+Legal basis: Legitimate interests (Art. 6(1)(f))
+Specific legitimate interest: understanding how the Service is used and improving it
 
 ### Showing personalised advertising to Free users
 Legal basis: Consent (Art. 6(1)(a)), given through the cookie banner. You can withdraw consent at any time.
@@ -75,7 +87,7 @@ We share personal data with the following recipients or categories of recipients
 | Recipient | Purpose | Category |
 |-----------|---------|----------|
 | Vercel Inc. (USA) | Hosting the Service, access logs | Processor |
-| Supabase Inc. (servers in Seoul, Republic of Korea) | Storing subscription status and user settings | Processor |
+| Supabase Inc. (servers in Seoul, Republic of Korea) | Storing account details (Google account identifier, email address, Notion workspace ID and name), encrypted Notion tokens, subscription details (Paddle customer ID, subscription ID, status), user settings, visit dates, event code use and cancellation feedback | Processor |
 | Paddle.com Market Ltd (UK) | Payment processing, subscription management, invoicing | Independent controller (Merchant of Record) |
 | Google LLC (USA) | Advertising (Google AdSense) | Processor / independent controller for personalised ads |
 | Google LLC (USA) | Sign-in authentication (Google account) | Independent controller for the authentication itself |
@@ -98,6 +110,7 @@ Where Standard Contractual Clauses (SCCs) apply, copies are available upon reque
 - **Notion access and refresh tokens**: deleted immediately when you disconnect Notion or delete your account. Signing out ends the session only; signing back in restores the connection. Criteria: contract duration.
 - **Subscription status and user settings**: 30 days after the subscription ends or the workspace is disconnected. Criteria: contract end.
 - **Billing and transaction records**: 5 years. Criteria: Korean e-commerce and tax law retention periods.
+- **Visit dates, Notion workspace ID and name, event code use and cancellation feedback**: until you delete your account or ask us to delete them. Criteria: saved settings, one-time use of event codes and service statistics.
 - **Access logs**: up to 1 year. Criteria: security and legal requirements.
 - **Advertising cookies**: up to 13 months. Criteria: provider policy and your consent.
 
@@ -116,7 +129,7 @@ You have the following rights regarding your personal data:
 - **Right Not to Be Subject to Automated Decision-Making (Art. 22)** — including profiling with legal or similarly significant effects. We do not make such decisions.
 - **Right to Withdraw Consent (Art. 7(3))** — where consent is the legal basis, withdraw at any time via the cookie settings link on this page
 
-To exercise any right, contact us at sangjincha719@gmail.com. We will respond within **one month** (extendable by two months for complex requests, with notice). You can delete your account and the data stored with it at any time in the Service's settings. If another user has connected the same Notion workspace, its name, visit dates and settings stay for that user. You can also disconnect Notion-mind at any time under "Connected apps" in your Notion settings, which revokes our access to your workspace.
+To exercise any right, contact us at sangjincha719@gmail.com. We will respond within **one month** (extendable by two months for complex requests, with notice). You can delete your account and the data stored with it at any time in the Service's settings. If another user has connected the same Notion workspace, its name, visit dates and settings stay for that user. You can also disconnect Notion there, which deletes the tokens we hold, or remove Notion-mind under "Connected apps" in your Notion settings, which revokes our access to your workspace.
 
 ## 8. Right to Lodge a Complaint
 
@@ -151,6 +164,8 @@ We may update this Notice. Material changes will be communicated at least 30 day
 Revision History:
 
 - 2026-09-25 — First version
+- 2026-10-13 — Google Sign-In added (account identifier and email address), and Notion tokens moved from a browser cookie to encrypted server storage, kept until you disconnect
+- 2026-12-24 — Corrected the data items in Sections 2 and 4, the purposes in Section 3 and the retention periods in Section 6 to match how the Service works; the processing itself is unchanged
 - 2026-12-25 — Account deletion in the Service's settings added, with what it deletes
 
-This Privacy Notice takes effect on 2026-09-25.
+This Privacy Notice takes effect on 2026-10-13.

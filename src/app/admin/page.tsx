@@ -61,7 +61,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </header>
 
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="핵심 지표">
-          <StatTile label="누적 워크스페이스" value={s.totals.workspaces} hint="노션 로그인 기준" />
+          <StatTile label="누적 워크스페이스" value={s.totals.workspaces} hint="노션 연결 기준" />
           <StatTile label={`신규 가입 (${days}일)`} value={s.totals.newInRange} />
           <StatTile label={`활성 이용자 (${days}일)`} value={s.totals.activeInRange} hint="그래프를 연 워크스페이스" />
           <StatTile label="월 환산 매출" value={`$${s.totals.mrr}`} hint={`Pro ${s.totals.pro} (월 ${s.totals.monthly} / 연 ${s.totals.yearly})`} />

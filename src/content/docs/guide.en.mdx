@@ -2,9 +2,9 @@
 
 Notion-mind is a web tool that lays the pages and databases of your Notion workspace out as a single node graph. Inside Notion, pages only ever appear as a folder tree; the real workspace is a web of database membership, nested subpages, and relation properties pointing sideways. This guide walks from first sign-in through reading and handling the graph.
 
-## 1. Getting started: sign in with Notion
+## 1. Getting started: sign in with Google, then connect Notion
 
-There is no separate signup. Press "Continue with Notion" on the first screen and Notion's own consent page opens.
+There is no separate signup. Press "Continue with Google" on the first screen and sign in with your Google account; Notion's own consent page opens next.
 
 1. Sign in to Notion. If your browser is already signed in, this step is skipped.
 2. Choose a workspace. If you belong to several, pick the one you want to see as a graph.
@@ -68,16 +68,17 @@ Close it with the X, the ESC key, or by clicking empty space in the graph.
 
 ## 5. Search and settings
 
-Type part of a title into the search box at the top left and the view jumps to the matching node.
+Type part of a title into the search box at the top left to list the matching nodes, then pick one to move the view to it.
 
 The "Notion-mind" logo box at the top left is the settings button. Opening it gives you:
 
 - The name of the connected workspace
 - Your plan, and the way to subscribe or manage a subscription
 - Connected pages: returns you to Notion's consent screen to change which pages are shared
+- Disconnect Notion: deletes the access token we hold on the server right away
 - Sync now: re-reads the graph after you have added or moved pages in Notion. The last sync time is shown.
 - Language: Korean or English for the whole interface
-- Sign out
+- Sign out: ends your session only; the Notion connection stays
 - Delete account: deletes your account, Notion connection and saved settings right away. A Pro subscription is cancelled too, and this cannot be undone.
 
 The switch at the bottom left toggles light and dark mode. It follows your system setting to begin with.
@@ -89,13 +90,13 @@ The switch at the bottom left toggles light and dark mode. It follows your syste
 
 ## 7. Disconnecting and your data
 
-Notion-mind does not store your workspace content on a server. It reads the titles, properties and relations the graph needs from Notion and passes them straight to your browser. Signing out deletes the access token held in your browser, and removing Notion-mind under "Connected apps" in Notion blocks access completely. The [privacy notice](/privacy) has the full detail.
+Notion-mind does not store your workspace content on a server. It reads the titles, properties and relations the graph needs from Notion and passes them straight to your browser. Disconnecting Notion in the settings panel deletes the encrypted access token we hold on the server right away, and removing Notion-mind under "Connected apps" in Notion blocks access completely. Signing out only ends your session; the connection stays. The [privacy notice](/privacy) has the full detail.
 
 ## 8. When something goes wrong
 
 - **Only a few pages appear**: most likely you shared only some pages on Notion's consent screen. Use "Connected pages" in settings to choose again.
-- **A page you just made is missing**: press "Sync now" in settings. Notion's search API takes a few seconds to pick up brand new pages.
-- **"Could not open page" or a sign-in error**: if your browser blocks cookies, the session cannot be kept. Allow cookies for notion-mind.com and try again.
+- **A page you just made is missing**: press "↻ Sync" next to "Sync now" in settings. Notion's search API takes a few seconds to pick up brand new pages.
+- **"Could not load the graph" or "Connection failed"**: if your browser blocks cookies, the session cannot be kept. Allow cookies for notion-mind.com and try again.
 - **The screen looks frozen**: a workspace with thousands of pages takes a while on the first batch. Wait for the progress indicator at the top to disappear.
 - Anything else: write to sangjincha719@gmail.com.
 

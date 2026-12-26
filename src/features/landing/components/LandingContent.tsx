@@ -3,6 +3,9 @@ import { LANDING } from "../content";
 import { DEMO_COPY } from "@/features/demo/copy";
 import { langHref, type Lang } from "@/lib/i18n";
 import { PRO_PRICE, YEARLY_PER_MONTH } from "@/lib/pricing";
+import { metaOf } from "@/lib/seo";
+
+const MIND_MAP_POST = "/blog/how-to-make-mind-map-in-notion";
 
 /**
  * 홈 하단 소개 — 서버 렌더 텍스트. 광고 심사와 검색 크롤러는 로그인 뒤 그래프를 못 보므로 여기서 서비스를 설명한다.
@@ -32,6 +35,16 @@ export default function LandingContent({ lang }: { lang: Lang }) {
             {p}
           </p>
         ))}
+        <p className="mt-4 text-sm">
+          {c.mindMapLead}{" "}
+          <Link
+            data-testid="landing_mind_map_link"
+            href={langHref(lang, MIND_MAP_POST)}
+            className="text-[#2383E2] underline"
+          >
+            {metaOf(lang, MIND_MAP_POST).title}
+          </Link>
+        </p>
       </section>
 
       {/* 위 그래프를 그대로 가리키는 설명 — 예전 /demo 페이지의 본문 */}

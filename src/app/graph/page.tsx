@@ -31,7 +31,8 @@ export default async function GraphPage({
       }`}
     >
       <main className="min-h-0 flex-1">
-        <GraphView workspace={workspace} plan={plan} unlocked={unlocked} promoUntil={promoUntil} />
+        {/* 요금제가 바뀌면 그래프를 새로 연다 — 이어서 쓰면 저장해 둔 핀과 숨김이 안 붙고 다음 저장 때 지워진다 */}
+        <GraphView key={plan} workspace={workspace} plan={plan} unlocked={unlocked} promoUntil={promoUntil} />
       </main>
       {adBar && <AdBanner />}
     </div>

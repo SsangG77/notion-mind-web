@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     res.cookies.delete("nm_google_state");
     writeUid(res, user.sub);
     if (connected) {
-      // 요금제와 결제는 워크스페이스 id 로 묶여 있다 — 새 기기에서도 같은 값을 깔아 준다
+      // 요금제는 계정에 걸려 있다. 이 값은 결제창에 참고용으로만 넘긴다(pricing/page.tsx) — 새 기기에서도 같은 값을 깔아 준다
       const year = { sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" };
       res.cookies.set("nm_ws", connected.workspaceId, { ...year, httpOnly: true });
       if (connected.workspaceName) res.cookies.set("nm_workspace", connected.workspaceName, year);

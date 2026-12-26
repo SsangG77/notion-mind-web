@@ -67,7 +67,7 @@ export default function GraphView({
   const lang = useLang();
   const { data, error, loading, gen, lastSync, reload } = useGraphData(plan, demoItems);
   const { dark, toggle } = useTheme();
-  const { saved, persist, autoSync, setAutoSync } = useWorkspaceSettings(plan);
+  const { ready, settings, persist, autoSync, setAutoSync } = useWorkspaceSettings(plan);
   useAutoSync(plan, autoSync, reload);
   // 그래프 인스턴스는 한 번만 생성 — 배치·재동기화는 LayoutManager가 내용만 갱신
   const graph = useMemo(() => new Graph(), []);
@@ -101,7 +101,7 @@ export default function GraphView({
       >
         <ThemeSync dark={dark} />
         <ContainerResize />
-        <LayoutManager data={data} gen={gen} loading={loading} saved={saved} />
+        <LayoutManager data={data} gen={gen} loading={loading} ready={ready} settings={settings} />
         <RelationEdgesLayer />
         <GraphFilters />
         <NodeInteractions onSelect={handleSelect} onPersist={persist} />

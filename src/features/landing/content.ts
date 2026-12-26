@@ -4,6 +4,8 @@ import type { Lang } from "@/lib/i18n";
 export interface LandingCopy {
   introTitle: string;
   introBody: string[];
+  /** 마인드맵 글 링크 앞에 붙는 문장. 링크 글자는 글 제목(lib/seo.ts)을 쓴다 */
+  mindMapLead: string;
   stepsTitle: string;
   steps: Array<{ n: string; title: string; body: string }>;
   useCasesTitle: string;
@@ -27,12 +29,13 @@ const ko: LandingCopy = {
     "노션 사이드바는 페이지를 폴더처럼 트리로만 보여줍니다. 그런데 실제 워크스페이스는 데이터베이스에 속한 페이지, 페이지 안에 들어 있는 하위 페이지, 관계형(relation) 속성으로 서로를 가리키는 페이지가 얽힌 그물입니다. Notion-mind는 그 그물을 노드와 선으로 펼쳐, 어떤 페이지가 어디에 속하고 무엇과 이어져 있는지를 한 화면에서 보게 합니다.",
     "도구는 보여주는 데서 멈춥니다. 페이지를 옮기거나 지우거나 고치지 않고, 워크스페이스 내용을 서버에 쌓아 두지도 않습니다. 노션이 공개한 API로 읽기만 하며, 접근 권한은 노션 설정에서 언제든 회수할 수 있습니다.",
   ],
+  mindMapLead: "노션 안에서 마인드맵을 직접 만들고 싶다면:",
   stepsTitle: "작동 방식",
   steps: [
     {
       n: "1",
-      title: "노션 계정으로 로그인",
-      body: "별도 회원가입 없이 노션 인증 화면에서 워크스페이스와 공개할 페이지를 고릅니다. 읽기 권한만 요구하고, 페이지를 바꾸거나 만들지 않습니다.",
+      title: "구글로 로그인하고 노션 연결",
+      body: "구글 계정으로 로그인한 뒤 노션 인증 화면에서 워크스페이스와 공개할 페이지를 고릅니다. 노션에는 읽기 권한만 요구하고, 페이지를 바꾸거나 만들지 않습니다.",
     },
     {
       n: "2",
@@ -81,7 +84,7 @@ const ko: LandingCopy = {
     },
     {
       q: "내 노션 내용이 서버에 저장되나요?",
-      a: "아닙니다. 그래프에 필요한 제목, 속성, 관계 정보를 노션에서 읽어 브라우저로 전달할 뿐입니다. 서버에는 Pro 구독 상태와 Pro의 숨김, 핀 설정만 남습니다.",
+      a: "아닙니다. 그래프에 필요한 제목, 속성, 관계 정보를 노션에서 읽어 브라우저로 전달할 뿐입니다. 서버에는 계정 이메일, 워크스페이스 이름, 암호화한 노션 접근 토큰, 구독 상태, Pro의 숨김과 핀처럼 서비스 운영에 필요한 정보만 보관합니다. 자세한 내용은 개인정보 처리방침에 있습니다.",
     },
     {
       q: "일부 페이지만 보여줄 수 있나요?",
@@ -93,7 +96,7 @@ const ko: LandingCopy = {
     },
     {
       q: "연결을 끊으려면?",
-      a: "설정 패널에서 로그아웃하면 브라우저의 접근 토큰이 삭제됩니다. 노션 설정의 연결된 앱에서 Notion-mind를 제거하면 완전히 차단됩니다.",
+      a: "설정 패널에서 노션 연결을 해제하면 서버에 보관한 접근 토큰이 바로 삭제됩니다. 로그아웃은 로그인만 끊고 연결은 남습니다. 노션 설정의 연결된 앱에서 Notion-mind를 제거해도 접근이 차단됩니다.",
     },
     {
       q: "모바일에서도 되나요?",
@@ -110,12 +113,13 @@ const en: LandingCopy = {
     "Notion's sidebar shows your pages as a folder tree. A real workspace is a web: pages that belong to databases, subpages nested inside pages, and pages pointing at each other through relation properties. Notion-mind lays that web out as nodes and lines, so you can see in one screen where a page sits and what it connects to.",
     "The tool stops at showing. It never moves, deletes or edits a page, and it does not pile your workspace onto a server. It only reads through Notion's public API, and you can take the access back from Notion's settings whenever you want.",
   ],
+  mindMapLead: "Want to build a mind map inside Notion yourself?",
   stepsTitle: "How it works",
   steps: [
     {
       n: "1",
-      title: "Sign in with Notion",
-      body: "No separate signup. On Notion's own consent screen you pick the workspace and the pages to share. Read access only; nothing is written or created.",
+      title: "Sign in with Google, then connect Notion",
+      body: "After signing in with your Google account, you pick the workspace and the pages to share on Notion's own consent screen. Read access only; nothing is written or created.",
     },
     {
       n: "2",
@@ -164,7 +168,7 @@ const en: LandingCopy = {
     },
     {
       q: "Is my Notion content stored on your server?",
-      a: "No. Titles, properties and relations are read from Notion and passed to your browser. The server keeps only your subscription status and, on Pro, your hidden nodes and pins.",
+      a: "No. Titles, properties and relations are read from Notion and passed to your browser. The server holds only what the service needs to run, such as your account email, workspace name, an encrypted Notion access token, your subscription status and, on Pro, your hidden nodes and pins. See the privacy notice for details.",
     },
     {
       q: "Can I share only some pages?",
@@ -176,7 +180,7 @@ const en: LandingCopy = {
     },
     {
       q: "How do I disconnect?",
-      a: "Signing out from the settings panel deletes the access token in your browser. Removing Notion-mind under Connected apps in Notion cuts access off entirely.",
+      a: "Disconnect Notion in the settings panel and the access token we hold on the server is deleted right away. Signing out only ends your session; the connection stays. Removing Notion-mind under Connected apps in Notion also cuts off access.",
     },
     {
       q: "Does it work on mobile?",

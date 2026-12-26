@@ -109,7 +109,13 @@ export default function SettingsPanel({
   const onDisconnect = async () => {
     if (!confirm(t.disconnectConfirm)) return;
     setDisconnecting(true);
-    await fetch("/api/auth/disconnect", { method: "POST" }).catch(() => {});
+    const res = await fetch("/api/auth/disconnect", { method: "POST" }).catch(() => null);
+    if (!res?.ok) {
+      // 토큰이 서버에 남아 있다 — 끊긴 것처럼 첫 화면으로 보내지 않는다
+      setDisconnecting(false);
+      alert(t.disconnectFailed);
+      return;
+    }
     window.location.assign("/");
   };
   const [deleting, setDeleting] = useState(false);

@@ -410,9 +410,23 @@ export default function NodeInteractions({
         </div>
       )}
       {focusTitle && (
-        // top-14: 동기화 진행, 상한 안내 칩(top-4)과 겹치지 않게 한 줄 아래
-        <div className="absolute left-1/2 top-14 z-10 flex max-w-[80%] -translate-x-1/2 items-center gap-2 text-xs">
+        // top-[92px]: 동기화 진행, 상한 안내 칩(top-4)과 검색 아래 고아 칩, 좁은 화면에서 내려온 페이지 수 박스보다 아래
+        <div className="absolute left-1/2 top-[92px] z-10 flex max-w-[80%] -translate-x-1/2 items-center gap-2 text-xs">
           <span className={`${BLOCK} truncate px-3 py-1.5`}>{t.focusShowing(focusTitle)}</span>
+          {/* 바로 이웃만으로는 "이 프로젝트가 무엇을 건드리나"의 한 겹 너머가 안 보인다 */}
+          <span className={`${BLOCK} flex shrink-0 overflow-hidden`}>
+            {([1, 2] as const).map((d) => (
+              <button
+                key={d}
+                data-testid={`focus_depth_${d}`}
+                aria-pressed={filter.focusDepth === d}
+                className={`px-2.5 py-1.5 ${filter.focusDepth === d ? "bg-[#2383E2] text-white" : "hover:bg-[#F4F3EF] dark:hover:bg-[#35342F]"}`}
+                onClick={() => setFilter({ focusDepth: d })}
+              >
+                {d === 1 ? t.focusDepth1 : t.focusDepth2}
+              </button>
+            ))}
+          </span>
           <button
             data-testid="focus_clear_chip"
             className={`${BLOCK} ${BLOCK_PRESS} shrink-0 px-3 py-1.5 hover:bg-[#F4F3EF] dark:hover:bg-[#35342F]`}

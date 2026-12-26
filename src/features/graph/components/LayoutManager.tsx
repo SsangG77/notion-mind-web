@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useSigma } from "@react-sigma/core";
 import type { GraphData } from "@/types/graph";
 import type { WorkspaceSettings } from "@/lib/billing";
@@ -17,19 +17,23 @@ export default function LayoutManager({
   data,
   gen,
   loading,
-  saved,
+  ready,
+  settings,
 }: {
   data: GraphData | null;
   gen: number;
   loading: boolean;
-  /** Pro 영구 설정 — null 이면 아직 로드 전(대기), Free 는 빈 값 */
-  saved: WorkspaceSettings | null;
+  /** 저장된 핀과 숨김을 읽어 왔는지 — false 면 노드 추가를 미룬다 */
+  ready: boolean;
+  /** 핀과 숨김의 지금 값 — 재동기화로 다시 그릴 때 방금 바꾼 것까지 들어 있다 */
+  settings: RefObject<WorkspaceSettings>;
 }) {
   const sigma = useSigma();
   const genRef = useRef(gen);
 
   useEffect(() => {
-    if (!data || !saved) return; // 설정 로드 전에 노드를 넣으면 핀 좌표를 못 살림
+    if (!data || !ready) return; // 설정 로드 전에 노드를 넣으면 핀 좌표를 못 살림
+    const saved = settings.current;
     const graph = sigma.getGraph();
     const hiddenSet = new Set(saved.hidden);
     if (genRef.current !== gen) {
@@ -96,7 +100,7 @@ export default function LayoutManager({
       // 다음 배치가 곧바로 다시 만들므로 여기서는 정지만
       stopSimulation();
     };
-  }, [sigma, data, gen, loading, saved]);
+  }, [sigma, data, gen, loading, ready, settings]);
 
   return null;
 }

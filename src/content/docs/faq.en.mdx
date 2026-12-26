@@ -22,7 +22,7 @@ Same idea. Obsidian graphs the links between notes; Notion-mind graphs Notion's 
 
 ### Do I need to sign up?
 
-No. Sign in with your Notion account and you are in. There is no separate email or password.
+No. Sign in with your Google account, connect your Notion workspace, and you are in. There is no separate username or password.
 
 ### What permissions does it ask for?
 
@@ -34,7 +34,7 @@ Yes. Choose "Select pages" on Notion's consent screen and only those pages and t
 
 ### How do I disconnect?
 
-Signing out from the settings panel deletes the access token stored in your browser. To cut access off entirely on Notion's side, remove Notion-mind under Settings > Connected apps in Notion.
+Disconnect Notion in the settings panel and the access token we hold on the server is deleted right away. Signing out only ends your session; sign back in and the connection is still there. To cut access off entirely on Notion's side, remove Notion-mind under Settings > Connected apps in Notion.
 
 ### How do I delete my account?
 
@@ -42,7 +42,7 @@ Choose "Delete account" at the bottom of the settings panel. Your account, Notio
 
 ### Does it work with team workspaces?
 
-Yes, though the graph is limited to the pages the person who authorised it can see. A Pro subscription applies to the workspace, so if one person on a team workspace subscribes, everyone connecting through that workspace gets Pro.
+Yes, though the graph is limited to the pages the person who authorised it can see. A Pro subscription belongs to the Google account that paid for it, so each person on a team who wants Pro subscribes with their own account.
 
 ## About the graph
 
@@ -52,7 +52,7 @@ Usually this means only some pages were shared on the consent screen. Choose "Al
 
 ### A page I just created is missing.
 
-Press "Sync now" in the settings panel. Notion's search API takes a few seconds to reflect new pages.
+Press "↻ Sync" next to "Sync now" in the settings panel. Notion's search API takes a few seconds to reflect new pages.
 
 ### The nodes keep moving.
 
@@ -82,7 +82,7 @@ No practical page limit (20,000), hidden nodes and pins stored on the server so 
 
 ### How do I pay?
 
-Press "Subscribe to Pro" on the pricing page and a checkout from our payment provider Paddle opens. You can pay by credit card, debit card, PayPal and the other methods Paddle supports. Paddle handles your card details directly; Notion-mind never stores them. Prices are in US dollars, and the tax for your country is shown at checkout.
+Press "Subscribe to Pro" on the pricing page and a checkout from our payment provider Paddle opens. You can pay by credit card, debit card, PayPal and the other methods Paddle supports. Paddle handles your card details directly; Notion-mind never stores them. Prices are in US dollars with VAT included.
 
 ### Can I get a refund?
 
@@ -96,11 +96,11 @@ Use "Manage subscription" in the settings panel or on the pricing page to reach 
 
 ### Is my Notion content stored on your server?
 
-No. The titles, properties and relations the graph needs are read from Notion and passed to your browser; nothing is kept on the server. The only things stored server-side are your subscription status and, on Pro, your hidden nodes and pins. The [privacy notice](/privacy) has the detail.
+No. The titles, properties and relations the graph needs are read from Notion and passed to your browser; they are not kept on the server. The server holds only what the service needs to run, such as your account email, workspace name, an encrypted Notion access token, your subscription status and, on Pro, your hidden nodes and pins. See the [privacy notice](/privacy) for details.
 
 ### Where is the access token?
 
-Encrypted and held only in a browser cookie. Signing out deletes it immediately, and it expires after 30 days even if you never sign out.
+Encrypted and held on our server, tied to your account, so you do not have to reconnect Notion on another device. Disconnecting Notion in the settings panel deletes it right away; signing out alone does not.
 
 ### What does the advertising use?
 

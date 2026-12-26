@@ -19,7 +19,7 @@ export const PRICING_COPY: Record<Lang, { title: string; blocks: Block[] }> = {
       {
         heading: "노드 1,000개는 실제로 어느 정도인가요",
         body: [
-          "Free 는 워크스페이스에서 최근에 수정한 순서로 페이지와 데이터베이스를 1,000개까지 그립니다. 페이지가 그보다 적으면 Free 와 Pro 의 그래프는 완전히 같습니다. 1,000개를 넘으면 그 뒤의 오래된 페이지가 화면에 나타나지 않고, 우상단에 몇 개 중 몇 개를 보고 있는지 표시됩니다.",
+          "Free 는 워크스페이스에서 최근에 수정한 순서로 페이지와 데이터베이스를 1,000개까지 그립니다. 페이지가 그보다 적으면 Free 와 Pro 의 그래프는 완전히 같습니다. 1,000개를 넘으면 그 뒤의 오래된 페이지가 화면에 나타나지 않고, 화면 위쪽에 일부만 보이고 있다는 안내가 뜹니다.",
           "Pro 는 20,000개까지 올라갑니다. 노션 API 가 한 번에 100개씩만 돌려주기 때문에 큰 워크스페이스는 그래프가 채워지는 동안 기다리게 되는데, 이건 요금제가 아니라 노션 쪽 속도 제한입니다.",
         ],
       },
@@ -47,8 +47,8 @@ export const PRICING_COPY: Record<Lang, { title: string; blocks: Block[] }> = {
       {
         heading: "해지하면 그래프와 설정은 어떻게 되나요",
         body: [
-          "그래프는 그대로 쓸 수 있습니다. Free 상한인 1,000개로 돌아가고, 저장해 둔 숨김과 핀은 다시 세션 한정으로 동작합니다.",
-          "워크스페이스 내용은 애초에 서버에 쌓지 않습니다. 제목과 속성과 관계는 노션에서 읽어 브라우저로 전달될 뿐이고, 서버에 남는 것은 구독 상태와 Pro 가 저장한 숨김, 핀 목록입니다. 설정 패널에서 노션 연결을 해제하면 서버에 보관하던 접근 토큰은 즉시 지워집니다.",
+          "그래프는 그대로 쓸 수 있습니다. Free 상한인 1,000개로 돌아가고, 저장해 둔 숨김과 핀은 불러오지 않습니다. 새로 숨기거나 고정한 것은 그 세션에서만 유지됩니다.",
+          "워크스페이스 내용은 애초에 서버에 쌓지 않습니다. 제목과 속성과 관계는 노션에서 읽어 브라우저로 전달될 뿐이고, 서버에는 계정 이메일, 워크스페이스 이름, 암호화한 노션 접근 토큰, 구독 상태, Pro 가 저장한 숨김과 핀 목록처럼 서비스 운영에 필요한 것만 보관합니다. 설정 패널에서 노션 연결을 해제하면 접근 토큰은 즉시 지워집니다.",
         ],
       },
     ],
@@ -59,7 +59,7 @@ export const PRICING_COPY: Record<Lang, { title: string; blocks: Block[] }> = {
       {
         heading: "How much is 1,000 nodes, really",
         body: [
-          "Free draws up to 1,000 pages and databases, taken in order of most recently edited. If your workspace is smaller than that, the Free graph and the Pro graph are identical. Past 1,000 the older pages are left out, and the counter in the top right tells you how many of your total you are looking at.",
+          "Free draws up to 1,000 pages and databases, taken in order of most recently edited. If your workspace is smaller than that, the Free graph and the Pro graph are identical. Past 1,000 the older pages are left out, and a notice at the top of the screen tells you that only part of the workspace is showing.",
           "Pro raises the ceiling to 20,000. Notion's API hands back a hundred pages per request, so a large workspace fills in while you watch — that wait comes from Notion's rate limit, not from the plan.",
         ],
       },
@@ -87,8 +87,8 @@ export const PRICING_COPY: Record<Lang, { title: string; blocks: Block[] }> = {
       {
         heading: "What happens to the graph and the saved settings",
         body: [
-          "The graph keeps working. It returns to the Free ceiling of 1,000 nodes, and hidden nodes and pins go back to lasting only for the session.",
-          "Your workspace content was never piled onto a server to begin with. Titles, properties and relations are read from Notion and passed to your browser; what stays on the server is the subscription state and the hidden and pinned lists Pro saved. Disconnecting Notion in the settings panel deletes the stored access token straight away.",
+          "The graph keeps working. It returns to the Free ceiling of 1,000 nodes, and the hidden nodes and pins you saved are no longer loaded. Anything you hide or pin after that lasts only for the session.",
+          "Your workspace content was never piled onto a server to begin with. Titles, properties and relations are read from Notion and passed to your browser; the server holds only what the service needs to run, such as your account email, workspace name, an encrypted Notion access token, the subscription state and the hidden and pinned lists Pro saved. Disconnecting Notion in the settings panel deletes the access token straight away.",
         ],
       },
     ],
