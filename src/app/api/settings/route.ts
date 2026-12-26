@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getWorkspaceSettings, putWorkspaceSettings, type WorkspaceSettings } from "@/lib/billing";
+import { getWorkspaceSettings, updateWorkspaceSettings } from "@/lib/billing";
+import { applyPatch, type SettingsPatch } from "@/lib/settingsPatch";
 import { planFor } from "@/lib/plan.server";
 import { getConnection } from "@/lib/accounts";
 import { readUid, UID_COOKIE } from "@/lib/session";
@@ -35,24 +36,39 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function PUT(req: NextRequest) {
+// 크기 상한 — 한 워크스페이스가 DB 를 무한히 키우지 못하게
+const MAX_ENTRIES = 20000;
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isIds = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => typeof id === "string");
+const isPoint = (v: unknown) => isObject(v) && Number.isFinite(v.x) && Number.isFinite(v.y);
+
+function readPatch(body: unknown): SettingsPatch | null {
+  if (!isObject(body)) return null;
+  const { hide, show, pin, unpin, autoSync } = body;
+  if (!isIds(hide) || !isIds(show) || !isIds(unpin)) return null;
+  if (!isObject(pin) || !Object.values(pin).every(isPoint)) return null;
+  if (autoSync !== undefined && typeof autoSync !== "boolean") return null;
+  return { hide, show, pin: pin as SettingsPatch["pin"], unpin, autoSync };
+}
+
+/** 바뀐 것만 받아 지금 저장된 값에 합친다. 전체를 받아 덮어쓰면 다른 탭이나 기기가 저장한 것이 지워진다 */
+export async function PATCH(req: NextRequest) {
   const ws = await callerWorkspace(req);
   if (!ws) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if ((await planFor(req)) !== "pro") return NextResponse.json({ error: "pro_only" }, { status: 403 });
-  const body = (await req.json().catch(() => null)) as Partial<WorkspaceSettings> | null;
-  if (
-    !body ||
-    !Array.isArray(body.hidden) ||
-    typeof body.pinned !== "object" ||
-    body.pinned === null ||
-    typeof body.autoSync !== "boolean"
-  ) {
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  const patch = readPatch(await req.json().catch(() => null));
+  if (!patch) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  try {
+    const saved = await updateWorkspaceSettings(ws, (now) => {
+      const next = applyPatch(now, patch);
+      return next.hidden.length > MAX_ENTRIES || Object.keys(next.pinned).length > MAX_ENTRIES ? null : next;
+    });
+    if (!saved) return NextResponse.json({ error: "too_large" }, { status: 413 });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    return NextResponse.json({ error: "write_failed" }, { status: 502 });
   }
-  // 크기 상한 — 한 워크스페이스가 DB 를 무한히 키우지 못하게
-  if (body.hidden.length > 20000 || Object.keys(body.pinned).length > 20000) {
-    return NextResponse.json({ error: "too_large" }, { status: 413 });
-  }
-  await putWorkspaceSettings(ws, { hidden: body.hidden, pinned: body.pinned, autoSync: body.autoSync });
-  return NextResponse.json({ ok: true });
 }

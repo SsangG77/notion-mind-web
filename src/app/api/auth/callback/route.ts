@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeCode } from "@/lib/notion";
 import { accountExists, saveConnection } from "@/lib/accounts";
+import { failPath, NEXT_COOKIE, safeNext } from "@/lib/loginReturn";
+import { INVITE_COOKIE, recordInvite } from "@/lib/invite";
 import { readUid, UID_COOKIE } from "@/lib/session";
 import { touchWorkspace } from "@/lib/analytics";
 
@@ -10,8 +12,9 @@ export async function GET(req: NextRequest) {
   const state = url.searchParams.get("state");
   const savedState = req.cookies.get("nm_oauth_state")?.value;
 
-  const fail = (reason: string) =>
-    NextResponse.redirect(new URL(`/?error=${encodeURIComponent(reason)}`, url.origin));
+  const next = safeNext(req.cookies.get(NEXT_COOKIE)?.value);
+
+  const fail = (reason: string) => NextResponse.redirect(new URL(failPath(next, reason), url.origin));
 
   if (url.searchParams.get("error")) return fail("access_denied");
   if (!code || !state || !savedState || state !== savedState) return fail("invalid_state");
@@ -28,8 +31,15 @@ export async function GET(req: NextRequest) {
     await touchWorkspace(token.workspace_id, token.workspace_name).catch((e) =>
       console.error("touchWorkspace failed:", e),
     );
-    const res = NextResponse.redirect(new URL("/graph", url.origin));
+    // 초대 링크로 들어온 새 계정이면 양쪽에 노드를 더 준다 — 실패해도 로그인은 계속
+    const invite = req.cookies.get(INVITE_COOKIE)?.value;
+    if (invite) {
+      await recordInvite(invite, userId, token.workspace_id).catch((e) => console.error("recordInvite failed:", e));
+    }
+    const res = NextResponse.redirect(new URL(next ?? "/graph", url.origin));
     res.cookies.delete("nm_oauth_state");
+    res.cookies.delete(NEXT_COOKIE);
+    res.cookies.delete(INVITE_COOKIE);
     res.cookies.set("nm_ws", token.workspace_id, {
       httpOnly: true,
       sameSite: "lax",

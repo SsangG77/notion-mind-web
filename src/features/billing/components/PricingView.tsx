@@ -10,6 +10,7 @@ import type { Plan } from "@/lib/billing";
 import { usePaddle } from "../hooks/usePaddle";
 import ManageSubscriptionButton from "./ManageSubscriptionButton";
 import RedeemCode from "./RedeemCode";
+import TrialButton from "./TrialButton";
 import { useLang, useT } from "@/features/i18n/LangProvider";
 import { formatDay, langHref, legalPath } from "@/lib/i18n";
 import { PRO_PRICE, YEARLY_DISCOUNT, YEARLY_PER_MONTH, YEARLY_SAVING } from "@/lib/pricing";
@@ -107,6 +108,7 @@ export default function PricingView({
               </li>
             ))}
           </ul>
+          {!isPro && userId && <TrialButton />}
           {!isPro && <RedeemCode />}
         </div>
 
@@ -164,7 +166,7 @@ export default function PricingView({
           ) : (
             <a
               data-testid="pricing_login_button"
-              href="/api/auth/google"
+              href={`/api/auth/google?next=${encodeURIComponent(langHref(lang, "/pricing"))}`}
               className={`${BLOCK_PRESS} mt-6 block w-full rounded-[8px] border-[1.5px] border-[#2E2C27] bg-[#2383E2] py-2.5 text-center text-sm font-semibold text-white shadow-[3px_3px_0_#2E2C27] hover:bg-[#1b74cb] dark:border-black dark:shadow-[3px_3px_0_#000]`}
             >
               {t.loginToSubscribe}

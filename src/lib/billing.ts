@@ -111,20 +111,56 @@ export async function getWorkspaceSettings(workspaceId: string): Promise<Workspa
   return { hidden: row.hidden, pinned: row.pinned, autoSync: row.auto_sync };
 }
 
-export async function putWorkspaceSettings(workspaceId: string, s: WorkspaceSettings) {
-  const { error } = await supabaseAdmin()
-    .from("workspace_settings")
-    .upsert(
-      {
-        workspace_id: workspaceId,
-        hidden: s.hidden,
-        pinned: s.pinned,
-        auto_sync: s.autoSync,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "workspace_id" },
+/**
+ * 지금 행을 읽어 `change` 를 적용하고 쓴다. 두 탭이나 기기가 동시에 저장해도 서로 지우지 않게,
+ * 읽은 뒤로 행이 그대로일 때만(`updated_at` 비교) 쓰고 아니면 새로 읽어 다시 한다.
+ * `change` 가 null 을 주면 쓰지 않고 false 를 돌려준다.
+ */
+export async function updateWorkspaceSettings(
+  workspaceId: string,
+  change: (now: WorkspaceSettings) => WorkspaceSettings | null,
+): Promise<boolean> {
+  const table = () => supabaseAdmin().from("workspace_settings");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, error: readErr } = await table()
+      .select("hidden, pinned, auto_sync, updated_at")
+      .eq("workspace_id", workspaceId)
+      .maybeSingle();
+    if (readErr) throw new Error(`workspace_settings read failed: ${readErr.message}`);
+    const row = data as {
+      hidden: string[];
+      pinned: WorkspaceSettings["pinned"];
+      auto_sync: boolean;
+      updated_at: string;
+    } | null;
+    const next = change(
+      row ? { hidden: row.hidden, pinned: row.pinned, autoSync: row.auto_sync } : EMPTY_SETTINGS,
     );
-  if (error) throw new Error(`workspace_settings upsert failed: ${error.message}`);
+    if (!next) return false;
+    const values = {
+      hidden: next.hidden,
+      pinned: next.pinned,
+      auto_sync: next.autoSync,
+      updated_at: new Date().toISOString(),
+    };
+    if (row) {
+      const { data: written, error } = await table()
+        .update(values)
+        .eq("workspace_id", workspaceId)
+        .eq("updated_at", row.updated_at)
+        .select("workspace_id");
+      if (error) throw new Error(`workspace_settings update failed: ${error.message}`);
+      if (written.length > 0) return true;
+    } else {
+      const { error } = await table().insert({ workspace_id: workspaceId, ...values });
+      if (!error) return true;
+      // 23505 = 그 사이 다른 탭이 첫 행을 만들었다 → 다시 읽어 합친다
+      if ((error as { code?: string }).code !== "23505") {
+        throw new Error(`workspace_settings insert failed: ${error.message}`);
+      }
+    }
+  }
+  throw new Error("workspace_settings update kept conflicting");
 }
 
 // ---------- 해지 사유 ----------

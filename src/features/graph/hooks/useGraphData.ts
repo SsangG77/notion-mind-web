@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GraphBatch, GraphData, GraphItem } from "@/types/graph";
 import type { Plan } from "@/lib/billing";
-import { assembleGraph, FREE_NODE_LIMIT, PRO_NODE_LIMIT } from "../lib/assembleGraph";
+import { assembleGraph } from "../lib/assembleGraph";
+import { FREE_NODE_LIMIT, PRO_NODE_LIMIT } from "@/lib/nodeLimit";
 import { apiUrl } from "@/lib/apiUrl";
 import { useLang } from "@/features/i18n/LangProvider";
 
@@ -26,9 +27,11 @@ export function useGraphData(
   plan: Plan,
   /** 미리 담긴 항목 — 주면 서버를 부르지 않는다(로그인 없는 예시 화면용) */
   preset?: GraphItem[],
+  /** 초대로 오른 것까지 더한 Free 상한 */
+  freeLimit = FREE_NODE_LIMIT,
 ): State & { reload: () => void } {
   const lang = useLang();
-  const limit = plan === "pro" ? PRO_NODE_LIMIT : FREE_NODE_LIMIT;
+  const limit = plan === "pro" ? PRO_NODE_LIMIT : freeLimit;
   const MAX_BATCHES = maxBatches(limit);
   const [state, setState] = useState<State>({
     data: null,

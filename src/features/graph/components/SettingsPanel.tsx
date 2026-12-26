@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSigma } from "@react-sigma/core";
 import { downloadBlob, exportFileName, exportGraphPng } from "../lib/exportImage";
 import PaywallModal from "./PaywallModal";
+import InviteRow, { type InviteInfo } from "./InviteRow";
 import { BLOCK } from "@/components/blockStyle";
 import NotionDisclaimer from "@/components/NotionDisclaimer";
 import ManageSubscriptionButton from "@/features/billing/components/ManageSubscriptionButton";
@@ -56,6 +57,7 @@ export default function SettingsPanel({
   promoUntil,
   autoSync,
   onAutoSync,
+  invite,
 }: {
   onClose: () => void;
   loading: boolean;
@@ -71,6 +73,7 @@ export default function SettingsPanel({
   /** 자동 동기화(Pro) 현재 상태와 토글 */
   autoSync: boolean;
   onAutoSync: (on: boolean) => void;
+  invite?: InviteInfo;
 }) {
   const t = useT();
   const lang = useLang();
@@ -236,6 +239,7 @@ export default function SettingsPanel({
               <span className="text-[#91908C]">›</span>
             </ManageSubscriptionButton>
           ) : null}
+          {plan === "free" && invite && <InviteRow invite={invite} className={ROW} />}
           <div className={ROW}>
             <span>
               {t.connectedPages}

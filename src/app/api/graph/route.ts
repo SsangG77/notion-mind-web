@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { searchPage } from "@/lib/notion";
 import { callNotion } from "@/lib/notionSession";
 import { planFor } from "@/lib/plan.server";
-import { FREE_NODE_LIMIT } from "@/features/graph/lib/assembleGraph";
+import { FREE_NODE_LIMIT } from "@/lib/nodeLimit";
+import { getInviteState } from "@/lib/invite";
+import { readUid, UID_COOKIE } from "@/lib/session";
 import { pickLang } from "@/lib/i18n";
 import { LANG_PARAM } from "@/lib/apiUrl";
 import { recordVisit } from "@/lib/analytics";
@@ -38,7 +40,10 @@ export async function GET(req: NextRequest) {
     // 상한 다음 배치(초과 감지용 1페이지)까지는 허용, 그 뒤부터 차단
     if (batchIndex * 100 > FREE_NODE_LIMIT) {
       const plan = await planFor(req);
-      if (plan === "free") return NextResponse.json({ items: [], nextCursor: null });
+      if (plan === "free") {
+        const { limit } = await getInviteState(readUid(req.cookies.get(UID_COOKIE)?.value));
+        if (batchIndex * 100 > limit) return NextResponse.json({ items: [], nextCursor: null });
+      }
     }
     // 제목 없는 페이지의 대체 문구가 응답에 섞이므로 화면 언어를 함께 넘긴다
     const lang = pickLang(req.nextUrl.searchParams.get(LANG_PARAM));

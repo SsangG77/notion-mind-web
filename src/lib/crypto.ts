@@ -18,6 +18,7 @@ export type Seal =
   | "session" // nm_uid
   | "notion-token" // notion_connections.access_token / refresh_token
   | "graph-cursor" // /api/graph 의 nextCursor
+  | "invite" // 초대 링크의 코드와 nm_invite
   | `gate:${string}`; // nm_dev, nm_admin
 
 const V2 = "v2";

@@ -1,8 +1,5 @@
 import type { GraphData, GraphEdge, GraphItem, GraphNode } from "@/types/graph";
-
-export const FREE_NODE_LIMIT = 1000;
-// Pro 상한 — "무제한"이되 브라우저가 버틸 범위. 넘으면 최근 수정순 상위만
-export const PRO_NODE_LIMIT = 20000;
+import { FREE_NODE_LIMIT } from "@/lib/nodeLimit";
 
 /**
  * 누적된 항목들로 그래프 데이터를 조립한다 (순수 함수 — 배치가 올 때마다 재호출).

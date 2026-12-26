@@ -1,56 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { BLOCK_PRESS } from "@/components/blockStyle";
 import { useLang, useT } from "@/features/i18n/LangProvider";
 import { formatDay } from "@/lib/i18n";
+import { useRedeem, type RedeemReason } from "../hooks/useRedeem";
 
-type Reason = "invalid" | "closed" | "already_joined" | "already_pro" | "no_login" | "error";
-
-/** 이벤트 체험 코드 입력 — 성공하면 서버 판정이 바뀌므로 화면을 다시 받아온다 */
+/** 이벤트 체험 코드 입력 */
 export default function RedeemCode() {
   const t = useT();
   const lang = useLang();
-  const router = useRouter();
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
-  const [error, setError] = useState<Reason | null>(null);
+  const { busy, done, error, redeem } = useRedeem();
 
-  const message: Record<Reason, string> = {
+  const message: Record<RedeemReason, string> = {
     invalid: t.redeemInvalid,
     closed: t.redeemClosed,
     already_joined: t.redeemAlreadyJoined,
     already_pro: t.redeemAlreadyPro,
     no_login: t.redeemNoLogin,
     error: t.redeemError,
-  };
-
-  const submit = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await fetch("/api/billing/redeem", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const body = (await r.json().catch(() => null)) as
-        | { ok: true; until: string }
-        | { ok: false; reason: Reason }
-        | null;
-      if (body?.ok) {
-        setDone(body.until);
-        router.refresh();
-      } else {
-        setError(body?.reason ?? "error");
-      }
-    } catch {
-      setError("error");
-    } finally {
-      setBusy(false);
-    }
   };
 
   if (done) {
@@ -69,7 +38,7 @@ export default function RedeemCode() {
         className="mt-2 flex gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!busy && code.trim()) void submit();
+          if (!busy && code.trim()) void redeem(code);
         }}
       >
         <input

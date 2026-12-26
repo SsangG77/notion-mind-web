@@ -1,6 +1,8 @@
 import ArticleShell from "@/components/ArticleShell";
 import CookieSettingsLink from "./CookieSettingsLink";
-import { langHref, type Lang } from "@/lib/i18n";
+import Link from "next/link";
+import { DICT, formatDay, langHref, type Lang } from "@/lib/i18n";
+import { POLICY_EFFECTIVE, policyPending } from "@/lib/policy";
 import LangToggle from "@/features/i18n/LangToggle";
 
 type Page = "privacy" | "terms" | "refund";
@@ -24,14 +26,18 @@ const NAV: Record<Lang, { privacy: string; terms: string; refund: string; cookie
 export default function LegalLayout({
   lang,
   page,
+  next = false,
   children,
 }: {
   lang: Lang;
   page: Page;
+  /** 아직 적용 전인 판을 미리 보는 중 */
+  next?: boolean;
   children: React.ReactNode;
 }) {
   const t = NAV[lang];
   const href = (p: Page) => langHref(lang, `/${p}`);
+  const day = formatDay(POLICY_EFFECTIVE, lang);
   return (
     <ArticleShell
       lang={lang}
@@ -43,6 +49,14 @@ export default function LegalLayout({
       ]}
       footer={<CookieSettingsLink label={t.cookies} />}
     >
+      {page !== "refund" && policyPending() && (
+        <p className="rounded-[8px] border border-[#2383E2] px-3 py-2" data-testid="policy_change">
+          {next ? DICT[lang].policyNextNote(day) : DICT[lang].policyCurrentNote(day)}{" "}
+          <Link href={next ? href(page) : `${href(page)}?v=next`}>
+            {next ? DICT[lang].policySeeCurrent : DICT[lang].policySeeNext}
+          </Link>
+        </p>
+      )}
       {children}
     </ArticleShell>
   );

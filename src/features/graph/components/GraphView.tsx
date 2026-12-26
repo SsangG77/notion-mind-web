@@ -27,6 +27,8 @@ import ViewportMemory from "./ViewportMemory";
 import FitToGraph from "./FitToGraph";
 import type { Plan } from "@/lib/billing";
 import type { GraphItem } from "@/types/graph";
+import { FREE_NODE_LIMIT } from "@/lib/nodeLimit";
+import type { InviteInfo } from "./InviteRow";
 import { useT } from "@/features/i18n/LangProvider";
 
 const SIGMA_SETTINGS = {
@@ -53,6 +55,7 @@ export default function GraphView({
   unlocked,
   promoUntil,
   demoItems,
+  invite,
 }: {
   workspace?: string;
   plan: Plan;
@@ -62,10 +65,13 @@ export default function GraphView({
   promoUntil?: string | null;
   /** 로그인 없는 예시 화면 — 주면 서버 대신 이 데이터를 그린다 */
   demoItems?: GraphItem[];
+  /** 친구 초대 링크와 지금까지 받은 것 — 예시 화면에는 없다 */
+  invite?: InviteInfo;
 }) {
   const t = useT();
   const lang = useLang();
-  const { data, error, loading, gen, lastSync, reload } = useGraphData(plan, demoItems);
+  const freeLimit = invite?.limit ?? FREE_NODE_LIMIT;
+  const { data, error, loading, gen, lastSync, reload } = useGraphData(plan, demoItems, freeLimit);
   const { dark, toggle } = useTheme();
   const { ready, settings, persist, autoSync, setAutoSync } = useWorkspaceSettings(plan);
   useAutoSync(plan, autoSync, reload);
@@ -124,12 +130,14 @@ export default function GraphView({
           promoUntil={promoUntil}
           autoSync={autoSync}
           onAutoSync={setAutoSync}
+          invite={invite}
         />
         <ThemeToggle dark={dark} onToggle={toggle} />
         <PageCountChip
           nodeCount={data?.nodes.length ?? 0}
           truncated={data?.truncated ?? false}
           plan={plan}
+          freeLimit={freeLimit}
         />
         <ZoomControls shifted={!!selection} />
         {demoItems ? (

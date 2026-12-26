@@ -5,6 +5,7 @@ import type Graph from "graphology";
 import type { Plan } from "@/lib/billing";
 import { EMPTY_SETTINGS, type WorkspaceSettings } from "@/lib/billing";
 import { apiUrl } from "@/lib/apiUrl";
+import { diffSettings } from "@/lib/settingsPatch";
 
 /**
  * 숨김, 핀, 자동 동기화의 지금 값을 `settings` 하나에 들고 있다. LayoutManager 는 노드를 넣을 때 이 값을 읽는다.
@@ -14,6 +15,8 @@ import { apiUrl } from "@/lib/apiUrl";
 export function useWorkspaceSettings(plan: Plan) {
   // state 로 두면 핀 하나에 LayoutManager 가 다시 돌아 시뮬레이션이 통째로 재가열된다
   const settings = useRef<WorkspaceSettings>(EMPTY_SETTINGS);
+  /** 서버에 마지막으로 반영된 이 탭의 상태 — 여기서 바뀐 것만 보낸다(다른 탭과 기기가 저장한 것을 안 지우게) */
+  const synced = useRef<WorkspaceSettings>(EMPTY_SETTINGS);
   /** 노드를 넣어도 되는지 — Pro 는 서버 응답이 온 뒤 */
   const [ready, setReady] = useState(plan !== "pro");
   const [autoSync, setAutoSyncState] = useState(false);
@@ -36,6 +39,7 @@ export function useWorkspaceSettings(plan: Plan) {
       .then((s: WorkspaceSettings) => {
         if (!alive) return;
         settings.current = s;
+        synced.current = s;
         canSave.current = true;
         setAutoSyncState(s.autoSync);
       })
@@ -48,17 +52,20 @@ export function useWorkspaceSettings(plan: Plan) {
 
   const save = useCallback(() => {
     if (!canSave.current) return;
-    const put = () => {
-      const body = JSON.stringify(settings.current);
-      return fetch(apiUrl("/api/settings"), {
-        method: "PUT",
+    const put = async () => {
+      const now = settings.current;
+      const patch = diffSettings(synced.current, now);
+      if (!patch) return;
+      const body = JSON.stringify(patch);
+      const r = await fetch(apiUrl("/api/settings"), {
+        method: "PATCH",
         headers: { "content-type": "application/json" },
         body,
         keepalive: body.length < 60000, // 탭을 닫아도 끝까지 보낸다. 64KB 를 넘으면 브라우저가 거절한다
         signal: AbortSignal.timeout(8000),
-      }).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
       });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      synced.current = now;
     };
     sending.current = sending.current
       .then(put)

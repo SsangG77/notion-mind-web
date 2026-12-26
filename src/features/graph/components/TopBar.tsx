@@ -5,6 +5,7 @@ import { setLeftPanel } from "../lib/leftPanel";
 import { useState } from "react";
 import SearchPanel from "./SearchPanel";
 import SettingsPanel from "./SettingsPanel";
+import type { InviteInfo } from "./InviteRow";
 import { BLOCK, BLOCK_PRESS } from "@/components/blockStyle";
 import { useT } from "@/features/i18n/LangProvider";
 
@@ -19,6 +20,7 @@ export default function TopBar({
   promoUntil,
   autoSync,
   onAutoSync,
+  invite,
 }: {
   loading: boolean;
   lastSync: number | null;
@@ -29,6 +31,7 @@ export default function TopBar({
   promoUntil?: string | null;
   autoSync: boolean;
   onAutoSync: (on: boolean) => void;
+  invite?: InviteInfo;
 }) {
   const t = useT();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -81,6 +84,7 @@ export default function TopBar({
             promoUntil={promoUntil}
             autoSync={autoSync}
             onAutoSync={onAutoSync}
+            invite={invite}
           />
         )}
       </div>
