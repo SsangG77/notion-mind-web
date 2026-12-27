@@ -14,6 +14,7 @@ import ContainerResize from "./ContainerResize";
 import LayoutManager from "./LayoutManager";
 import RelationEdgesLayer from "./RelationEdgesLayer";
 import GraphFilters from "./GraphFilters";
+import DbColors from "./DbColors";
 import NodeInteractions from "./NodeInteractions";
 import NodeDetailPanel, { type Selection } from "./NodeDetailPanel";
 import { useLang } from "@/features/i18n/LangProvider";
@@ -110,6 +111,7 @@ export default function GraphView({
         <LayoutManager data={data} gen={gen} loading={loading} ready={ready} settings={settings} />
         <RelationEdgesLayer />
         <GraphFilters />
+        <DbColors />
         <NodeInteractions onSelect={handleSelect} onPersist={persist} />
         {selection && (
           <NodeDetailPanel

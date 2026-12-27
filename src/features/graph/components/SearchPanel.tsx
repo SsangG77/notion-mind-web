@@ -5,6 +5,12 @@ import { useSigma } from "@react-sigma/core";
 import { BLOCK, BLOCK_PRESS } from "@/components/blockStyle";
 import { useT } from "@/features/i18n/LangProvider";
 import { orphanCount } from "../lib/graphFilter";
+import {
+  getDbColorsOn,
+  getDbColorsOnServer,
+  setDbColorsOn,
+  subscribeDbColors,
+} from "../lib/dbColors";
 import { getFilter, getFilterServer, setFilter, subscribeFilter } from "../lib/filterStore";
 
 /** 검색 + 필터 통합 바 — 하나의 노드 블록 안에서 구분선으로 분리 */
@@ -14,6 +20,7 @@ export default function SearchPanel() {
   const [q, setQ] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const filter = useSyncExternalStore(subscribeFilter, getFilter, getFilterServer);
+  const dbColors = useSyncExternalStore(subscribeDbColors, getDbColorsOn, getDbColorsOnServer);
 
   // 패널을 열 때 몇 개가 남는지 미리 보여준다 — 켜 봐야 아는 건 불친절하다
   const counts = useMemo(() => {
@@ -181,6 +188,13 @@ export default function SearchPanel() {
             onToggle={() =>
               setFilter({ collapsed: allCollapsed ? new Set() : new Set(counts.dbs) })
             }
+          />
+          <ToggleRow
+            testId="filter_db_colors_toggle"
+            label={t.dbColors}
+            hint={t.dbColorsHint}
+            on={dbColors}
+            onToggle={() => setDbColorsOn(!dbColors)}
           />
         </div>
       )}
