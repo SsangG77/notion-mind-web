@@ -1,4 +1,4 @@
-import { DB_NODE_SIZE, PAGE_NODE_SIZE, T } from "./tokens";
+import { DB_NODE_SIZE, PAGE_NODE_SIZE, T, type TagColor } from "./tokens";
 
 interface BlockData {
   key?: string;
@@ -19,6 +19,17 @@ export function setFocus(next: { center: string; connected: Set<string> } | null
 let selected: string | null = null;
 export function setSelected(id: string | null) {
   selected = id;
+}
+
+// DB별 색 구분 — 켜져 있으면 노드 → 색. 색 이름만 들고 있어 테마가 바뀌어도 다시 계산할 필요가 없다
+let nodeColors: ReadonlyMap<string, TagColor> | null = null;
+export function setNodeColors(next: ReadonlyMap<string, TagColor> | null) {
+  nodeColors = next;
+}
+function faceColor(data: BlockData, isDb: boolean): string {
+  const tag = data.key != null ? nodeColors?.get(data.key) : undefined;
+  if (tag) return T.tags[tag];
+  return isDb ? T.dbFace : T.pageFace;
 }
 
 // 텍스트 최대 너비(기준 스케일 px) — 초과 시 2줄 랩, 그래도 넘치면 말줄임
@@ -67,7 +78,7 @@ function drawCompactSquare(ctx: CanvasRenderingContext2D, data: BlockData, isDb:
   ctx.fill();
   ctx.beginPath();
   ctx.roundRect(x, y, side, side, r);
-  ctx.fillStyle = isDb ? T.dbFace : T.pageFace;
+  ctx.fillStyle = faceColor(data, isDb);
   ctx.fill();
   ctx.lineWidth = 1.2;
   ctx.strokeStyle = T.extrude;
@@ -176,7 +187,7 @@ function drawBlock(
   // 본면
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
-  ctx.fillStyle = isDb ? T.dbFace : T.pageFace;
+  ctx.fillStyle = faceColor(data, isDb);
   if (emph) {
     ctx.save();
     ctx.shadowColor = isSelected ? "rgba(35, 131, 226, 0.4)" : "rgba(35, 131, 226, 0.14)";
