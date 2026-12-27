@@ -129,7 +129,7 @@ src/
 
 - 로그인 없이 실제 그래프를 만지는 공개 영역. 홈 첫 화면(로그인 카드) 바로 아래 `#demo` 구역에 들어 있다. AdSense 가 "가치가 별로 없는 콘텐츠"로 거절한 뒤 추가 — 제품이 전부 로그인 뒤에 있어 심사자가 볼 것이 없었다
 - 예시 그래프는 홈에만 두고 `/demo` 같은 별도 페이지로 나누지 않는다(구글은 원본 가치를 더하지 않은 중복을 가치 없는 콘텐츠로 본다). 옛 주소 `/demo` 는 `next.config.ts` 에서 홈(`/`, `/ko`)으로 308 — 사이트맵과 레딧 글에 쓴 주소라 끊지 않는다. ⚠️ 도착지에 `#demo` 를 붙이지 않는다 — 붙였을 때 Search Console 에 "리디렉션 오류"가 새로 떴다(2026-11-12 알림, 원인 확정은 아니고 제일 유력한 후보라 뗌)
-- 데이터는 `features/demo/data.ts` 에 `GraphItem` 형태로 직접 적는다. 노션 API 를 안 타고 조립과 배치는 실제 그래프와 같은 코드를 쓴다. 노드 30개, 관계형 엣지 30개, 고아 노드 2개(필터 시연용)
+- 데이터는 `features/demo/data.ts` 에 `GraphItem` 형태로 직접 적는다. 노션 API 를 안 타고 조립과 배치는 실제 그래프와 같은 코드를 쓴다. 노드 30개, 관계형 엣지 30개. 관계형이 안 닿는 노드는 10개(데이터베이스 5개, 최상위 페이지, Scratchpad, Useful links, Brand guidelines, Team handbook) — 데모 해설(`demo/copy.ts`)의 개수가 이것과 맞아야 한다
 - `GraphView` 에 `demoItems` 를 주면 `useGraphData` 가 서버 대신 그걸 쓴다. ⚠️ **동기로 꽂으면 안 된다** — sigma 가 노드 프로그램을 등록하기 전에 노드가 들어가 "could not find a suitable program for node type" 로 캔버스가 아예 안 그려지고 렌더러가 죽는다. 400ms 뒤로 미뤄 실제 네트워크와 같은 타이밍을 만든다
 - 그래프는 글 폭(최대 1040px) 박스 안에 들어간다 — 전폭이면 휠이 어디서 확대이고 어디서 페이지 스크롤인지 경계가 안 보인다. ⚠️ 박스의 `transform-gpu` 는 모양이 아니라 **변형된 요소가 `position: fixed` 의 기준이 되기 때문** — 설정, 숨김, 상세 패널(/graph 와 공용 코드라 `fixed`)이 박스를 벗어나지 않게 한다
 - 상세 패널 내용은 `features/demo/data.ts` 의 `demoDetail(id)` 가 만든다. `/api/node/[id]` 가 예시 id 면 세션 검사 **전에** 그걸 돌려준다 — 로그인이 없어 노션 API 를 못 탄다. 워크스페이스 안의 글이라 화면 언어를 따르지 않고 영어 한 벌이다
@@ -143,14 +143,15 @@ src/
 - 노션 API rate limit ~3req/s → 초기 동기화는 부분 렌더
 
 ## 검색 노출 (2026-10-08)
-- 기준 주소 `https://notion-mind.com`, 색인 대상은 `lib/seo.ts` 의 `PUBLIC_PATHS` 13개 × 두 언어 = 26개. `/dev`, `/admin` 은 robots.txt 차단 + noindex. `/graph` 는 막지 않는다
+- 기준 주소 `https://notion-mind.com`, 색인 대상은 `lib/seo.ts` 의 `PUBLIC_PATHS` 15개 × 두 언어 = 30개. `/dev`, `/admin` 은 robots.txt 차단 + noindex. `/graph` 는 막지 않는다
 - 페이지 메타데이터는 `pageMeta(lang, path)` 한 곳에서 나온다 — 제목, 설명, 자기 참조 canonical, hreflang(en/ko/x-default), OG, 트위터 카드. 새 공개 페이지를 만들면 `PUBLIC_PATHS` 와 `META` 에 추가하고 `generateMetadata` 에서 `pageMeta` 를 부른다
 - 검색 결과 노출 문구는 `lib/seo.ts` 의 `META` 에 둔다(화면 사전 `i18n.ts` 와 분리 — 길이 제약과 쓰임이 다름). 문구 가드 예외 파일
 - `app/sitemap.ts` 가 공개 주소 전부를 `lastmod` 와 언어 대체 주소까지 생성. **`changefreq` 와 `priority` 는 넣지 않는다** — 구글이 무시한다고 공식 문서에 명시
-- 구조화 데이터는 Organization(layout)과 BreadcrumbList(문서, 법률 페이지)만. FAQPage 는 리치 결과가 정부와 보건 사이트 전용, HowTo 는 구글이 문서째 삭제, SoftwareApplication 은 `aggregateRating` 또는 `review` 가 있어야 자격 — 셋 다 지금은 소득 0 이라 안 넣음
+- 구조화 데이터는 Organization(layout), BreadcrumbList(문서, 법률 페이지), BlogPosting(글 — 글쓴이, 공개일, 수정일. `lib/seo.ts` 의 `blogPostingJsonLd`)만. FAQPage 는 리치 결과가 정부와 보건 사이트 전용, HowTo 는 구글이 문서째 삭제, SoftwareApplication 은 `aggregateRating` 또는 `review` 가 있어야 자격 — 셋 다 지금은 소득 0 이라 안 넣음
 - 공유 카드(OG) 이미지는 `lib/ogCard.tsx` 가 그리고, 주소마다 그 폴더의 `opengraph-image.tsx` 가 제목을 넣어 부른다(이미지 파일 없음). 홈과 글이 같은 그림이면 외부에 올릴 때 구별이 안 되므로 글은 따로 만든다. 글꼴 파일을 안 받으려고 영문만 씀 — 한국어 주소도 영문 카드다. 도트 배경은 생성기가 지원하지 않아 안 그려짐
-- 검색어 글(`/blog`): 목록 `app/blog/page.tsx`, 글 `app/blog/<이름>/page.tsx` + `content/docs/<이름>.{ko,en}.mdx`. 목록 순서와 공개일은 `lib/seo.ts` 의 `BLOG_POSTS` 한 곳. 글 본문의 `<Cta to="demo|login" />` 는 `components/CtaBlock` 이고, MDX 는 언어를 모르므로 페이지가 언어를 묶어 넘긴다. ⚠️ 본문 이미지는 마크다운 문법으로 쓴다 — MDX 는 직접 쓴 `<img>` 태그를 그대로 내보내서 `next/image` 교체가 안 걸린다. 글 화면은 메뉴를 두지 않는다(나가는 길은 유도 버튼 둘 + 목록으로 돌아가는 링크 하나)
-- 글은 5개(마인드맵 만드는 법, 옵시디언 그래프뷰 비교, 관계형과 롤업, 백링크, 세컨드 브레인), 각 1,400단어 안팎의 노션 사용법 글. ⚠️ **짧은 글을 검색어마다 따로 만들지 않는다** — 280단어짜리 글 8개가 전부 로그인으로 끝나던 구성이 구글 스팸 정책의 doorway("Generating pages to funnel visitors into the actual usable … portion of a site")로 읽혀 애드센스가 "가치가 별로 없는 콘텐츠"로 거절했다(2026-11-15). 제품 언급은 글 끝 한 칸과 로그인 버튼 하나만. 합친 옛 주소 3개는 `next.config.ts` 에서 308
+- 검색어 글(`/blog`): 목록 `app/blog/page.tsx`, 글 `app/blog/<이름>/page.tsx` + `content/docs/<이름>.{ko,en}.mdx`. 목록 순서, 공개일, 수정일은 `lib/seo.ts` 의 `BLOG_POSTS` 한 곳(내용을 고치면 `updated` 도 고친다. 화면, 구조화 데이터, 사이트맵이 같이 씀). 글 화면 한 벌은 `components/BlogArticle` 이고 각 `page.tsx` 는 주소와 원고만 넘긴다. 본문의 `<Cta />` 와 그림(`components/figures/`, 글자는 `content/figures.ts`)은 MDX 가 언어를 모르므로 `BlogArticle` 이 언어를 묶어 넘긴다. ⚠️ 본문 이미지는 마크다운 문법으로 쓴다 — MDX 는 직접 쓴 `<img>` 태그를 그대로 내보내서 `next/image` 교체가 안 걸린다. 공개 화면의 메뉴는 `lib/publicNav.ts` 한 목록이고 글 화면에도 똑같이 둔다 — 글에서 나가는 길을 로그인으로 좁히면 doorway 로 읽히고, 애드센스는 찾기 쉬운 메뉴를 요구한다(answer/7299563). 푸터는 `components/SiteFooter`
+- 글은 6개(마인드맵 만드는 법, 옵시디언 그래프뷰 비교, 관계형과 롤업, 백링크, 세컨드 브레인, 노션 API 가 주는 페이지 연결), 각 1,400단어 안팎. ⚠️ **고객센터 내용을 다시 적기만 한 글은 올리지 않는다** — 4차 거절(2026-11-25) 때 글 5개가 모두 고객센터 요약에 같은 그림 1장이었다. 글마다 직접 만든 것(그 글만의 그림, 값이 든 예시 표, 만들면서 잰 수치)이 하나는 있어야 한다. ⚠️ **짧은 글을 검색어마다 따로 만들지 않는다** — 280단어짜리 글 8개가 전부 로그인으로 끝나던 구성이 구글 스팸 정책의 doorway("Generating pages to funnel visitors into the actual usable … portion of a site")로 읽혀 애드센스가 "가치가 별로 없는 콘텐츠"로 거절했다(2026-11-15). 제품 언급은 글 끝 한 칸과 예시 그래프 버튼 하나만(로그인은 상단 메뉴에 있다). 합친 옛 주소 3개는 `next.config.ts` 에서 308
+- 소개 `/about`(`content/docs/about.{ko,en}.mdx`): 누가 왜 만드는지, 글을 어떻게 쓰고 확인하는지. 글쓴이 이름과 `BlogPosting` 의 author 가 여기로 연결된다. 광고는 두지 않는다
 - `public/robots.txt` 는 `/api` 와 `/dev`, `/admin`(양 언어)을 막고 맨 아래 `Sitemap:` 줄로 sitemap 위치를 알린다 — 구글은 이 줄의 주소가 전체 주소일 것을 요구
 - `npm run check:seo [주소]` — 공개 주소 전부에 title, description, canonical, hreflang, og 가 다 있는지, sitemap 개수가 맞는지 검사. **완료 판정은 이 명령의 0건으로 한다.** 서버가 떠 있어야 해서 `lint` 에는 안 묶임
 

@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import NotionDisclaimer from "@/components/NotionDisclaimer";
+import SiteFooter from "@/components/SiteFooter";
 import { DICT, langHref, legalPath } from "@/lib/i18n";
+import { publicNav } from "@/lib/publicNav";
 import { currentLang } from "@/lib/lang.server";
 import { sessionState } from "@/lib/session.server";
 import { pageMeta } from "@/lib/seo";
@@ -99,6 +102,18 @@ export default async function Home({
           ))}
         </div>
 
+        {/* 상단 메뉴 — 문서와 글에 있는 메뉴와 같은 목록. 로그인하지 않고도 읽을 곳이 첫 화면에서 보이게 한다 */}
+        <nav
+          data-testid="home_nav"
+          className="absolute inset-x-0 top-0 z-10 flex flex-wrap justify-center gap-x-5 gap-y-1 px-6 pt-5 text-xs text-[#5F5E5A] dark:text-[#B8B7B2]"
+        >
+          {publicNav(lang).map((n) => (
+            <Link key={n.path} href={n.href} className="hover:underline">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+
         {/* 중앙 대형 노드 */}
         <div className="relative flex flex-col items-center gap-5 rounded-[10px] border-[1.5px] border-[#2E2C27] bg-[#F4F3EF] px-14 py-12 shadow-[5px_5px_0_#2E2C27]">
           {/* 언어 — 설정 패널과 같은 토글 모양. 로그인 전에는 설정 패널이 없으므로 첫 화면에 둔다.
@@ -169,37 +184,9 @@ export default async function Home({
         <LandingContent lang={lang} />
       </div>
 
-      {/* 푸터 — 결제사·광고 심사가 홈에서 약관·환불정책·연락처를 찾음 */}
+      {/* 푸터 — 결제사, 광고 심사가 홈에서 약관, 환불정책, 연락처를 찾음 */}
       <footer className="flex flex-col items-center gap-2 px-6 pb-8 text-center">
-        <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-[#91908C]">
-          <a href="#demo" className="hover:underline">
-            {t.demo}
-          </a>
-          <a href={langHref(lang, "/guide")} className="hover:underline">
-            {t.guide}
-          </a>
-          <a href={langHref(lang, "/faq")} className="hover:underline">
-            {t.faq}
-          </a>
-          <a href={langHref(lang, "/blog")} className="hover:underline">
-            {t.blogNav}
-          </a>
-          <a href={langHref(lang, "/pricing")} className="hover:underline">
-            {t.pricingTitle}
-          </a>
-          <a href={legalPath(lang, "terms")} className="hover:underline">
-            {t.terms}
-          </a>
-          <a href={legalPath(lang, "privacy")} className="hover:underline">
-            {t.privacy}
-          </a>
-          <a href={legalPath(lang, "refund")} className="hover:underline">
-            {t.refund}
-          </a>
-          <a href="mailto:sangjincha719@gmail.com" className="hover:underline">
-            {t.contact} sangjincha719@gmail.com
-          </a>
-        </nav>
+        <SiteFooter lang={lang} className="justify-center" />
         <NotionDisclaimer />
       </footer>
       {plan === "free" && <AdBanner />}

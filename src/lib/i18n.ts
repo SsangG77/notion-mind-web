@@ -275,6 +275,10 @@ const ko = {
   faq: "자주 묻는 질문",
   blogNav: "게시글",
   relatedPosts: "다른 글",
+  aboutNav: "소개",
+  footerLabel: "사이트 메뉴",
+  postMeta: (author: string, published: string, updated: string) =>
+    published === updated ? `${author}, ${published}` : `${author}, ${published} 게시, ${updated} 수정`,
   contact: "문의",
   otherLanguage: "English",
 
@@ -538,6 +542,10 @@ const en: Shape = {
   faq: "FAQ",
   blogNav: "Posts",
   relatedPosts: "More posts",
+  aboutNav: "About",
+  footerLabel: "Site menu",
+  postMeta: (author: string, published: string, updated: string) =>
+    published === updated ? `By ${author}, ${published}` : `By ${author}, published ${published}, updated ${updated}`,
   contact: "Contact",
   otherLanguage: "한국어",
 

@@ -3,15 +3,14 @@ import { LANDING } from "../content";
 import { DEMO_COPY } from "@/features/demo/copy";
 import { langHref, type Lang } from "@/lib/i18n";
 import { PRO_PRICE, YEARLY_PER_MONTH } from "@/lib/pricing";
-import { metaOf } from "@/lib/seo";
-
-const MIND_MAP_POST = "/blog/how-to-make-mind-map-in-notion";
+import { BLOG_POSTS, metaOf } from "@/lib/seo";
 
 /**
  * 홈 하단 소개 — 서버 렌더 텍스트. 광고 심사와 검색 크롤러는 로그인 뒤 그래프를 못 보므로 여기서 서비스를 설명한다.
  *
  * 바로 위에 예시 그래프가 실제로 떠 있으므로(`DemoGraphClient`), 설명은 그 화면을 가리키는 순서로 간다:
- * 무엇이 문제인가 → 지금 보이는 선과 호버와 필터가 무엇인가 → 자기 워크스페이스에서는 어떻게 되는가 → 요금 → FAQ.
+ * 무엇이 문제인가 → 지금 보이는 선과 호버와 필터가 무엇인가 → 자기 워크스페이스에서는 어떻게 되는가 → 글 → 요금 → FAQ.
+ * FAQ 는 처음 온 사람이 로그인 전에 묻는 둘만 둔다 — 나머지는 `/faq` 에 있고, 같은 답을 두 주소에 두지 않는다.
  * ⚠️ 기능을 카드로 다시 나열하지 않는다 — 예전에는 `/demo` 의 설명과 홈의 기능 카드가 같은 내용을 두 번 적고 있었고,
  * 구글은 "원본 가치를 더하지 않은 중복 콘텐츠"를 가치 없는 콘텐츠로 본다(adsense/answer/10015918).
  */
@@ -35,16 +34,6 @@ export default function LandingContent({ lang }: { lang: Lang }) {
             {p}
           </p>
         ))}
-        <p className="mt-4 text-sm">
-          {c.mindMapLead}{" "}
-          <Link
-            data-testid="landing_mind_map_link"
-            href={langHref(lang, MIND_MAP_POST)}
-            className="text-[#2383E2] underline"
-          >
-            {metaOf(lang, MIND_MAP_POST).title}
-          </Link>
-        </p>
       </section>
 
       {/* 위 그래프를 그대로 가리키는 설명 — 예전 /demo 페이지의 본문 */}
@@ -85,6 +74,25 @@ export default function LandingContent({ lang }: { lang: Lang }) {
               <p className="mt-1 text-sm leading-relaxed text-[#5F5E5A] dark:text-[#B8B7B2]">{u.body}</p>
             </li>
           ))}
+        </ul>
+      </section>
+
+      {/* 글 목록 — 읽을거리가 로그인 화면에서 바로 이어지게 한다. 제목과 요약은 글 목록 화면과 같은 값 */}
+      <section data-testid="landing_posts">
+        <h2 className={H2}>{c.postsTitle}</h2>
+        <p className="mt-3 leading-relaxed">{c.postsLead}</p>
+        <ul className="mt-5 space-y-4">
+          {BLOG_POSTS.map(({ path }) => {
+            const m = metaOf(lang, path);
+            return (
+              <li key={path}>
+                <Link href={langHref(lang, path)} className="font-semibold text-[#2383E2] hover:underline">
+                  {m.title}
+                </Link>
+                <p className="mt-1 text-sm leading-relaxed text-[#5F5E5A] dark:text-[#B8B7B2]">{m.description}</p>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

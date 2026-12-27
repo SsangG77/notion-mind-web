@@ -3,7 +3,7 @@ import Link from "next/link";
 import DocLayout from "@/components/DocLayout";
 import { currentLang } from "@/lib/lang.server";
 import { langHref } from "@/lib/i18n";
-import { BLOG_POSTS, metaOf, pageMeta, postDate } from "@/lib/seo";
+import { BLOG_POSTS, metaOf, pageMeta, postDates } from "@/lib/seo";
 import { currentPlan } from "@/lib/plan.server";
 import AdBanner from "@/components/AdBanner";
 
@@ -30,7 +30,7 @@ export default async function Page() {
                 className="block rounded-[8px] border border-[#E9E9E7] px-4 py-3 no-underline hover:border-[#2E2C27] hover:bg-[#F7F6F3] dark:border-[#2F2F2F] dark:hover:border-black dark:hover:bg-[#202020]"
               >
                 <span className="font-semibold text-[#2383E2]">{m.title}</span>
-                <span className="mt-0.5 block text-xs text-[#91908C]">{postDate(lang, path)}</span>
+                <span className="mt-0.5 block text-xs text-[#91908C]">{postDates(lang, path).published}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-[#5F5E5A] dark:text-[#B8B7B2]">
                   {m.description}
                 </span>

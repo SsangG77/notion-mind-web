@@ -1,0 +1,139 @@
+# Which page links the Notion API gives you, and which it doesn't
+
+Suppose you want a list of every connection in a Notion workspace: which page sits in which database, which page is nested in which, and which pages point at each other. We needed exactly that list to draw a workspace as a graph. This post is what we learned doing it: where each kind of link sits in the API response, which one is missing, what a complete read costs in requests, and what went wrong once the links were on screen.
+
+It assumes you can read a little JavaScript. If you only want to use relations and backlinks inside Notion, [the relation guide](/blog/notion-relation-property) and [the backlinks guide](/blog/notion-backlinks) are the better place to start.
+
+## The short answer
+
+| Connection | In the API? | Where |
+|---|---|---|
+| Page inside a database | Yes | `parent.data_source_id` on the page |
+| Page nested in a page | Yes | `parent.page_id` on the page |
+| Database placed on a page | Yes | `database_parent` on the data source |
+| Relation property | Yes, first 25 | the relation property on the page |
+| @mention or inline page link | Not in one place | inside the text of each block |
+| Backlinks | No REST endpoint | see below |
+
+The first four arrive together, from a single endpoint. The last two are a different job.
+
+## One endpoint covers four of the six
+
+The [search endpoint](https://developers.notion.com/reference/post-search) without a query returns everything your connection can access, a hundred items at a time. Since API version `2025-09-03`, the items are pages and data sources. A data source is the table that lives under a database, so a graph of databases is really a graph of data sources.
+
+That is enough to collect every membership, nesting and relation link:
+
+```js
+const edges = [];
+let cursor;
+
+do {
+  const res = await fetch("https://api.notion.com/v1/search", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.NOTION_TOKEN}`,
+      "Notion-Version": "2026-03-11",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ page_size: 100, start_cursor: cursor }),
+  });
+  if (!res.ok) throw new Error(`search failed: ${res.status}`);
+  const data = await res.json();
+
+  for (const item of data.results) {
+    // A data source's own parent is its database. The page it sits on is database_parent.
+    const at = item.object === "data_source" ? item.database_parent : item.parent;
+    const parentId = at?.data_source_id ?? at?.page_id ?? at?.block_id;
+    if (parentId) edges.push({ from: parentId, to: item.id, kind: "inside" });
+
+    if (item.object !== "page") continue;
+    for (const prop of Object.values(item.properties)) {
+      if (prop.type !== "relation") continue;
+      for (const target of prop.relation) {
+        edges.push({ from: item.id, to: target.id, kind: "relation" });
+      }
+    }
+  }
+  cursor = data.has_more ? data.next_cursor : undefined;
+} while (cursor);
+```
+
+Pin the version header. Later versions change what a page result contains: with `2026-12-01`, Notion's reference says search returns only the title property unless you ask for others through `filter_properties`, and the relation loop above would silently find nothing.
+
+### Four details that cost us time
+
+- **The parent of a data source is not what you want to draw.** `parent` points at the database container, which never appears in the results, so the line leads nowhere. `database_parent` gives the page the database was placed on.
+- **A page can have a block as its parent.** Notion's reference says this happens when a page is created inside text or beneath a toggle or bullet. The id you get is the block's, and it matches no page in your list. To find the page around it you have to fetch the block and walk up.
+- **Relations stop at 25.** A page result carries at most 25 references per relation property, with `has_more: true` when there are others. The rest come from the page property endpoint, one property at a time. Busy hub pages, the ones you most want to see, are exactly the ones that hit this.
+- **An empty relation may be a permission.** If the related database was not shared with your connection, the value can come back empty. Check access before you conclude that a page is unconnected.
+
+## Mentions are the expensive link
+
+When you type `@` and pick a page, the link is stored in the text of that block, not on the page. Nothing in a search result says it exists. To collect mentions you read the blocks of every page, and nested blocks need their own request.
+
+The difference in cost is large. Notion allows 180 requests a minute per connection on most plans and 600 on Business and Enterprise.
+
+| Workspace | Search only | Search plus one block request per page | At 180 a minute |
+|---|---|---|---|
+| 1,000 pages | 10 requests | 1,010 requests | about 6 minutes |
+| 5,000 pages | 50 requests | 5,050 requests | about 28 minutes |
+| 20,000 pages | 200 requests | 20,200 requests | about 1 hour 52 minutes |
+
+Those are the best cases, with one request per page and nothing nested. It is why Notion-mind draws membership, subpages and relations and leaves mentions out: the first screen would take minutes instead of seconds, and it would have to read the full text of every page to do it.
+
+As for backlinks, we found no REST endpoint that lists them. In October 2026 Notion added a tool to its MCP server that lists the pages linking to a given page. That answers the question for one page at a time, which suits an assistant more than a map.
+
+## Do not treat search as an inventory
+
+Notion's own documentation says search is not guaranteed to return everything, that indexing is not immediate, and that it is not meant for listing every document in a workspace. In practice this shows up in two ways.
+
+- A page created a few seconds ago may be missing. A manual refresh button solves this better than a retry loop.
+- The order can shift while you page through results, because someone is editing. Deduplicate by id and accept that a run is a snapshot.
+
+## What broke when we drew it
+
+Getting the links was the smaller half. These are the problems that appeared once they were on screen.
+
+### One big database pushed everything else away
+
+Our first layout put the pages of a database on a circle around it, each with 480 units of space. The circle's circumference grows with every page, so its radius does too. A database with 87 pages needed a radius of about 6,650, which left the database alone in the middle of an empty screen.
+
+Packing the same pages into several rings, 520 units apart, makes the radius grow with the square root instead.
+
+| Pages in the database | Radius, one ring | Radius, several rings |
+|---|---|---|
+| 13 | 993 | 1,016 |
+| 14 | 1,070 | 1,055 |
+| 87 | 6,646 | 2,629 |
+| 300 | 22,918 | 4,882 |
+
+The two cross between 13 and 14, so small databases keep a single ring and larger ones switch.
+
+### Counting links did not find loose pages
+
+The obvious way to find an unconnected page is to look for a node with no lines. In Notion that finds almost nothing, because every page in a database has at least its membership line. We count only relation lines. A page that sits in Documents, but that no project refers to, then shows up as loose, which is what people mean by the word.
+
+### Dashed lines turned solid
+
+Relations are dashed so they can be told apart from membership. When the dash length followed the zoom level, zooming out shrank the gaps below one pixel and the lines looked solid. The dashes now keep a fixed length on screen, 6 pixels on and 5 off, at any zoom.
+
+![A Notion workspace drawn as a graph: database nodes with their pages around them, solid membership lines and dashed relation lines](/shots/graph-overview.png)
+
+## If you are building something similar
+
+1. Start with search and draw only what it returns. It is enough to be useful.
+2. Load progressively. Show each batch of 100 as it lands instead of waiting for the last one.
+3. Handle `429` by waiting for the number of seconds in the `Retry-After` header.
+4. Fetch the extra relations beyond 25 only for pages someone opens.
+5. Add mentions last, and only for a part of the workspace the reader has chosen.
+
+## Sources
+
+- [Search](https://developers.notion.com/reference/post-search) and [its limitations](https://developers.notion.com/reference/search-optimizations-and-limitations)
+- [Parent object](https://developers.notion.com/reference/parent-object) and [data source object](https://developers.notion.com/reference/data-source)
+- [Page property values](https://developers.notion.com/reference/page-property-values), for the limit of 25
+- [Request limits](https://developers.notion.com/reference/request-limits)
+
+The behaviour above was checked against these pages in December 2026, with API version `2026-03-11`. The layout numbers come from the code that draws the example graph on our home page.
+
+<Cta to="demo" />

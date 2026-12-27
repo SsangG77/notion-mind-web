@@ -10,7 +10,9 @@ export const PUBLIC_PATHS = [
   "/guide",
   "/faq",
   "/pricing",
+  "/about",
   "/blog",
+  "/blog/notion-api-page-links",
   "/blog/notion-vs-obsidian-graph-view",
   "/blog/notion-relation-property",
   "/blog/how-to-make-mind-map-in-notion",
@@ -50,10 +52,20 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
       description:
         "Free covers 1,000 pages with ads. Pro removes the ads, stores hidden nodes and pins, and raises the limit — $7 a month or $48 a year, refundable for 14 days.",
     },
+    "/about": {
+      title: "About",
+      description:
+        "Who makes Notion-mind, why it exists, how the posts are written and checked, and what the tool does not do.",
+    },
     "/blog": {
       title: "Posts",
       description:
-        "Step-by-step Notion guides: mind maps, relations and rollups, backlinks, a second brain, and how Notion compares with Obsidian's graph view.",
+        "Step-by-step Notion guides with worked examples, plus notes from building a graph on top of Notion's API.",
+    },
+    "/blog/notion-api-page-links": {
+      title: "Which page links the Notion API gives you, and which it doesn't",
+      description:
+        "Notes from building a graph of a Notion workspace: where membership, subpages and relations sit in the API response, why mentions cost a request per page, and what broke when we drew it.",
     },
     "/blog/notion-vs-obsidian-graph-view": {
       title: "Notion vs Obsidian: the graph view gap",
@@ -103,9 +115,18 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
       description:
         "Free 는 1,000개 페이지까지 광고와 함께. Pro 는 광고를 없애고 숨김과 핀을 저장하며 상한을 올립니다 — 월 $7 또는 연 $48, 14일 전액 환불.",
     },
+    "/about": {
+      title: "소개",
+      description: "Notion-mind 를 누가 왜 만드는지, 글은 어떻게 쓰고 확인하는지, 이 도구가 하지 않는 일은 무엇인지.",
+    },
     "/blog": {
       title: "게시글",
-      description: "노션 단계별 가이드: 마인드맵, 관계형과 롤업, 백링크, 세컨드 브레인, 옵시디언 그래프뷰와의 비교.",
+      description: "예시를 끝까지 따라가는 노션 단계별 가이드와, 노션 API 로 그래프를 만들며 알게 된 것.",
+    },
+    "/blog/notion-api-page-links": {
+      title: "노션 API 가 알려 주는 페이지 연결, 안 알려 주는 연결",
+      description:
+        "노션 워크스페이스를 그래프로 그리며 적어 둔 기록. 소속, 하위 페이지, 관계형이 응답 어디에 있는지, 멘션은 왜 페이지마다 요청이 드는지, 그려 보니 무엇이 깨졌는지.",
     },
     "/blog/notion-vs-obsidian-graph-view": {
       title: "노션 vs 옵시디언, 그래프뷰 차이",
@@ -138,26 +159,43 @@ const META: Record<Lang, Record<PublicPath, Meta>> = {
   },
 };
 
-/** 글 목록에 나오는 순서 — 새 글은 맨 앞에 넣는다. 날짜는 공개일(화면 표시용) */
+/**
+ * 글 목록에 나오는 순서 — 새 글은 맨 앞에 넣는다. date 는 공개일, updated 는 내용을 마지막으로 고친 날.
+ * 두 값은 화면, 구조화 데이터, 사이트맵이 같이 쓴다. 오타만 고쳤으면 updated 를 건드리지 않는다.
+ */
 export const BLOG_POSTS = [
-  { path: "/blog/notion-second-brain", date: "2026-11-05" },
-  { path: "/blog/notion-backlinks", date: "2026-11-04" },
-  { path: "/blog/how-to-make-mind-map-in-notion", date: "2026-11-04" },
-  { path: "/blog/notion-relation-property", date: "2026-11-03" },
-  { path: "/blog/notion-vs-obsidian-graph-view", date: "2026-11-01" },
+  { path: "/blog/notion-api-page-links", date: "2026-12-27", updated: "2026-12-27" },
+  { path: "/blog/notion-second-brain", date: "2026-11-05", updated: "2026-12-27" },
+  { path: "/blog/notion-backlinks", date: "2026-11-04", updated: "2026-12-27" },
+  { path: "/blog/how-to-make-mind-map-in-notion", date: "2026-11-04", updated: "2026-12-27" },
+  { path: "/blog/notion-relation-property", date: "2026-11-03", updated: "2026-12-27" },
+  { path: "/blog/notion-vs-obsidian-graph-view", date: "2026-11-01", updated: "2026-12-27" },
 ] as const satisfies
-  readonly { path: PublicPath; date: string }[];
+  readonly { path: PublicPath; date: string; updated: string }[];
 
-/** 글 공개일 — 화면에 쓰는 형식으로. 목록과 글 본문이 같은 값을 쓴다 */
-export function postDate(lang: Lang, path: PublicPath) {
-  const post = BLOG_POSTS.find((p) => p.path === path);
-  if (!post) return null;
-  return new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-GB", {
+export type PostPath = (typeof BLOG_POSTS)[number]["path"];
+
+/** 글쓴이 — 이용약관에 이미 공개한 운영자 이름과 같다 */
+export const AUTHOR: Record<Lang, string> = { en: "Sangjin Cha", ko: "차상진" };
+
+const formatDate = (lang: Lang, iso: string) =>
+  new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",
-  }).format(new Date(post.date));
+    timeZone: "UTC",
+  }).format(new Date(iso));
+
+const findPost = (path: PublicPath) => BLOG_POSTS.find((p) => p.path === path);
+
+/** 글 공개일과 수정일 — 화면에 쓰는 형식으로. 목록과 글 본문이 같은 값을 쓴다 */
+export function postDates(lang: Lang, path: PostPath) {
+  const post = findPost(path)!;
+  return { published: formatDate(lang, post.date), updated: formatDate(lang, post.updated) };
 }
+
+/** 사이트맵 lastmod — 글은 실제로 고친 날, 나머지는 undefined(배포 시각을 쓴다) */
+export const postUpdatedAt = (path: PublicPath) => findPost(path)?.updated;
 
 /** 목록 화면이 제목과 요약을 가져다 쓴다 — 검색 결과와 같은 문구를 쓰려고 한 곳에 둔다 */
 export const metaOf = (lang: Lang, path: PublicPath): Meta => META[lang][path];
@@ -215,5 +253,24 @@ export function breadcrumbJsonLd(lang: Lang, path: PublicPath) {
         item: `${SITE_URL}${langHref(lang, p)}`,
       })),
     ],
+  };
+}
+
+/** 글 구조화 데이터 — 누가 언제 썼는지를 검색 쪽에 알린다. 글쓴이 주소는 소개 페이지다 */
+export function blogPostingJsonLd(lang: Lang, path: PostPath) {
+  const post = findPost(path)!;
+  const url = `${SITE_URL}${langHref(lang, path)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: META[lang][path].title,
+    description: META[lang][path].description,
+    inLanguage: lang,
+    datePublished: post.date,
+    dateModified: post.updated,
+    mainEntityOfPage: url,
+    image: `${url}/opengraph-image`,
+    author: { "@type": "Person", name: AUTHOR[lang], url: `${SITE_URL}${langHref(lang, "/about")}` },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
   };
 }

@@ -11,7 +11,18 @@ Create two databases.
 - **Projects**: just the title property, `Name`.
 - **Tasks**: `Name`, a `Due` date, a `Done` checkbox, and a `Completed on` date you fill in when a task is finished.
 
-Add three projects (Website redesign, Newsletter, Hiring) and eight or so tasks. Nothing connects them yet.
+Add three projects: Website redesign, Newsletter and Hiring. Then add these eight tasks. The Project column is what you will fill in once the relation exists; leave it out for now.
+
+| Task | Project | Due | Done | Completed on |
+|---|---|---|---|---|
+| Write sitemap | Website redesign | Mar 3 | ✓ | Mar 2 |
+| Draft home copy | Website redesign | Mar 10 | ✓ | Mar 12 |
+| Build templates | Website redesign | Mar 24 | | |
+| Test on mobile | Website redesign | Mar 31 | | |
+| Pick a topic | Newsletter | Mar 5 | ✓ | Mar 5 |
+| Send first issue | Newsletter | Mar 12 | ✓ | Mar 12 |
+| Post job ad | Hiring | Mar 8 | ✓ | Mar 7 |
+| Screen applicants | Hiring | Mar 20 | | |
 
 ## Create a relation step by step
 
@@ -56,6 +67,14 @@ Every project now shows how many tasks are linked to it. Repeat for two more rol
 - `Last deadline`: relation `Tasks`, property `Due`, calculation `Latest date`.
 - `Percent done`: relation `Tasks`, property `Completed on`, calculation `Percent not empty`. Because `Completed on` is only filled for finished tasks, this is the share of tasks that are done.
 
+With the eight tasks above linked to their projects, the Projects table should read like this. If yours does not, the usual cause is a task whose `Project` cell is still empty.
+
+| Project | Task count | Last deadline | Percent done |
+|---|---|---|---|
+| Website redesign | 4 | Mar 31 | 50% |
+| Newsletter | 2 | Mar 12 | 100% |
+| Hiring | 2 | Mar 20 | 50% |
+
 ### Which calculations are available
 
 The options depend on the type of the property you roll up.
@@ -76,7 +95,11 @@ This formula in Projects returns the share of tasks whose `Done` box is checked,
 if(prop("Tasks").length() == 0, 0, prop("Tasks").filter(current.prop("Done")).length() / prop("Tasks").length())
 ```
 
-Shown as a percent, it matches the rollup but reads the checkbox, so the `Completed on` date is not needed. A quick way to choose:
+Shown as a percent, it matches the rollup but reads the checkbox, so the `Completed on` date is not needed.
+
+The two can also disagree, and the example shows how. Tick `Done` on Build templates but forget the date. The rollup still says 50% for Website redesign, because only two of its four tasks have a `Completed on` value. The formula says 75%, because three boxes are ticked. Neither is broken; they read different properties. Pick one property as the record of "finished" and build everything on that.
+
+A quick way to choose:
 
 - **Relation**: you want to see and click through to the connected pages.
 - **Rollup**: you want one standard summary (a count, a sum, a latest date) of one property.
@@ -114,6 +137,4 @@ Mentions and links show up as backlinks. See [how Notion backlinks work](/blog/n
 
 Each relation column shows one database's links, so the overall web of who points at whom stays in your head. Notion-mind is a separate app we make that draws a workspace as a graph, with relations as dotted lines and database membership as solid ones. It only reads; it does not change your pages. If you are building a [second brain in Notion](/blog/notion-second-brain), it can help you spot pages nothing links to.
 
-![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-<Cta to="login" />
+<Cta to="demo" />
