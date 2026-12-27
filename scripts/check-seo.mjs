@@ -42,6 +42,8 @@ for (const lang of LANGS) {
       if (!hreflangs.includes(need)) problems.push(`${path} → hreflang ${need} 없음`);
     if (htmlLang !== lang) problems.push(`${path} → html lang 이 ${htmlLang}, 기대값 ${lang}`);
     if (!/property="og:title"/.test(html)) problems.push(`${path} → og:title 없음`);
+    // 페이지가 openGraph 를 정하면 부모의 공유 그림이 통째로 빠진다 — 폴더마다 opengraph-image.tsx 가 있어야 한다
+    if (!/property="og:image"/.test(html)) problems.push(`${path} → og:image 없음`);
   }
 }
 
