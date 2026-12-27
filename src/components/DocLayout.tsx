@@ -1,8 +1,9 @@
 import ArticleShell from "@/components/ArticleShell";
 import { DICT, langHref, type Lang } from "@/lib/i18n";
+import { publicNav } from "@/lib/publicNav";
 import LangToggle from "@/features/i18n/LangToggle";
 
-/** 공개 문서(가이드, FAQ) — 주소의 언어를 따른다 */
+/** 공개 문서(가이드, FAQ, 소개, 글) — 주소의 언어를 따른다. 메뉴는 모든 공개 화면이 같다 */
 export default function DocLayout({
   lang,
   page,
@@ -11,7 +12,7 @@ export default function DocLayout({
   ad,
 }: {
   lang: Lang;
-  page: "guide" | "faq" | "blog" | "blogIndex";
+  page: "guide" | "faq" | "about" | "blog" | "blogIndex";
   /** 언어 전환이 가리킬 주소 — 블로그 글은 이름이 각각이라 직접 넘긴다 */
   path?: string;
   children: React.ReactNode;
@@ -19,25 +20,17 @@ export default function DocLayout({
   ad?: React.ReactNode;
 }) {
   const t = DICT[lang];
-  const blog = page === "blog"; // 글 본문만 — 나가는 길을 본문 버튼 둘로 제한한다
+  // 글(`/blog/...`)에서도 목록 메뉴가 켜져 있게 한다 — 지금 어디에 있는지 보여 준다
+  const here = page === "blog" || page === "blogIndex" ? "/blog" : `/${page}`;
   return (
     <ArticleShell
       lang={lang}
       langToggle={<LangToggle lang={lang} path={path} />}
-      // 검색어 글은 메뉴를 안 둔다 — 나가는 길은 본문 유도 버튼 둘로 제한한다.
-      // 목록으로 돌아가는 링크 하나만 남긴다(글만 읽고 끝나면 다음 글로 갈 데가 없다)
-      nav={
-        blog
-          ? [{ href: langHref(lang, "/blog"), label: `← ${t.blogNav}` }]
-          : [
-              { href: `${langHref(lang, "/")}#demo`, label: t.demo },
-              { href: langHref(lang, "/guide"), label: t.guide, active: page === "guide" },
-              { href: langHref(lang, "/faq"), label: t.faq, active: page === "faq" },
-              { href: langHref(lang, "/blog"), label: t.blogNav, active: page === "blogIndex" },
-              { href: langHref(lang, "/pricing"), label: t.pricingTitle },
-            ]
-      }
-      trailing={blog ? undefined : { href: "/api/auth/google", label: t.continueWithGoogle }}
+      nav={[
+        { href: `${langHref(lang, "/")}#demo`, label: t.demo },
+        ...publicNav(lang).map((n) => ({ href: n.href, label: n.label, active: n.path === here })),
+      ]}
+      trailing={{ href: "/api/auth/google", label: t.continueWithGoogle }}
     >
       {children}
       {ad}

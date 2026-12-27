@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NotionDisclaimer from "@/components/NotionDisclaimer";
+import SiteFooter from "@/components/SiteFooter";
 import type { Lang } from "@/lib/i18n";
 import { langHref } from "@/lib/i18n";
 
@@ -53,12 +54,13 @@ export default function ArticleShell({
             </Link>
           )}
         </nav>
-        <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-a:text-[#2383E2] prose-table:text-[12px] dark:prose-invert">
+        <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-a:text-[#2383E2] prose-table:text-[12px] prose-code:before:content-none prose-code:after:content-none dark:prose-invert">
           {children}
         </div>
         <footer className="mt-10 border-t border-[#E9E9E7] pt-4 text-xs text-[#91908C] dark:border-[#2F2F2F]">
           {footer}
-          <NotionDisclaimer className={footer ? "mt-3" : ""} lang={lang} />
+          <SiteFooter lang={lang} className={footer ? "mt-3" : ""} />
+          <NotionDisclaimer className="mt-3" lang={lang} />
         </footer>
       </article>
     </div>

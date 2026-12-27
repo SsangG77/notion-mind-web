@@ -46,7 +46,7 @@ export const DEMO_COPY: Record<Lang, Copy> = {
       {
         heading: "Finding what is not connected",
         body: [
-          "Open the filter next to the search box and turn on \"Only unconnected\". Two pages survive in this example, Scratchpad and Useful links, because no relation property points at them. On a real workspace that filter is how you find the pages that were supposed to be attached to a project and never were.",
+          "Open the filter next to the search box, turn on \"Only unconnected\" and turn databases off. Four loose pages survive in this example: Scratchpad and Useful links, which sit outside every database, and Brand guidelines and Team handbook, which are in Documents but no project refers to them. (The top page, Product Team, stays too.) On a real workspace that filter is how you find the pages that were supposed to be attached to a project and never were.",
           "It counts relation properties, not lines in general. A page inside a database always has its membership line, so counting every connection would never surface anything.",
         ],
       },
@@ -90,7 +90,7 @@ export const DEMO_COPY: Record<Lang, Copy> = {
       {
         heading: "엮이지 않은 것 찾기",
         body: [
-          "검색창 옆 필터를 열고 \"연결 없는 노드만\"을 켜 보세요. 이 예시에서는 Scratchpad 와 Useful links 두 장만 남습니다. 어떤 관계형 속성도 그 둘을 가리키지 않기 때문입니다. 실제 워크스페이스에서는 이 필터가 프로젝트에 붙어 있어야 했는데 끝내 안 붙은 페이지를 찾아내는 방법입니다.",
+          "검색창 옆 필터를 열어 \"연결 없는 노드만\"을 켜고 데이터베이스는 꺼 보세요. 이 예시에서는 떨어진 페이지 넷이 남습니다. 어느 데이터베이스에도 없는 Scratchpad 와 Useful links, 그리고 Documents 안에 있지만 어떤 프로젝트도 가리키지 않는 Brand guidelines 와 Team handbook 입니다(맨 위 페이지 Product Team 도 함께 남습니다). 실제 워크스페이스에서는 이 필터가 프로젝트에 붙어 있어야 했는데 끝내 안 붙은 페이지를 찾아내는 방법입니다.",
           "이 필터는 선 전체가 아니라 관계형 속성만 셉니다. 데이터베이스 안의 페이지는 소속선이 항상 붙어 있어서, 연결을 전부 세면 아무것도 걸러지지 않습니다.",
         ],
       },

@@ -23,7 +23,9 @@ You can build PARA as four nested pages, but databases scale better because you 
 4. In **Notes**, add a `Type` select with options like Resource, Idea and Meeting. PARA's Resources live here as notes of type Resource.
 5. Treat Archives as a state, not a place. When a project is done, set its status to Done and hide it with a filter instead of moving pages around.
 
-Now connect them. Open **Notes**, add a new property, search for `Relation`, and pick **Projects**. Turn on the toggle labelled `Show on Projects` so the link appears on both sides, name the reverse property, and click `Add relation`. Repeat for **Areas**, and link **Projects** to **Areas** the same way.
+Now connect them. Open **Notes**, add a new property, search for `Relation`, and pick **Projects**. Turn on the toggle labelled `Show on Projects` so the link appears on both sides, name the reverse property, and click `Add relation`. Repeat for **Areas**, and link **Projects** to **Areas** the same way. The dashed loop on Notes comes in step 3.
+
+<ParaSchema />
 
 A worked example: the project "Learn Spanish to B1" belongs to the area "Personal growth". A note titled "Anki settings that worked" relates to that project. Open the project and you see the note; open the note and you see the project. Nothing had to be moved.
 
@@ -104,6 +106,4 @@ Fewer than you think. Projects, Areas and one Notes database cover most needs. S
 
 If you want to see the whole system at once, Notion-mind is a tool we make that reads relations, database membership and subpages and draws them as one graph, with a filter for notes no relation touches.
 
-![A Notion workspace drawn as a graph: database nodes, page nodes and relation lines](/shots/graph-overview.png)
-
-<Cta to="login" />
+<Cta to="demo" />

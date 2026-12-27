@@ -4,8 +4,8 @@ import type { Lang } from "@/lib/i18n";
 export interface LandingCopy {
   introTitle: string;
   introBody: string[];
-  /** 마인드맵 글 링크 앞에 붙는 문장. 링크 글자는 글 제목(lib/seo.ts)을 쓴다 */
-  mindMapLead: string;
+  postsTitle: string;
+  postsLead: string;
   stepsTitle: string;
   steps: Array<{ n: string; title: string; body: string }>;
   useCasesTitle: string;
@@ -29,7 +29,8 @@ const ko: LandingCopy = {
     "노션 사이드바는 페이지를 폴더처럼 트리로만 보여줍니다. 그런데 실제 워크스페이스는 데이터베이스에 속한 페이지, 페이지 안에 들어 있는 하위 페이지, 관계형(relation) 속성으로 서로를 가리키는 페이지가 얽힌 그물입니다. Notion-mind는 그 그물을 노드와 선으로 펼쳐, 어떤 페이지가 어디에 속하고 무엇과 이어져 있는지를 한 화면에서 보게 합니다.",
     "도구는 보여주는 데서 멈춥니다. 페이지를 옮기거나 지우거나 고치지 않고, 워크스페이스 내용을 서버에 쌓아 두지도 않습니다. 노션이 공개한 API로 읽기만 하며, 접근 권한은 노션 설정에서 언제든 회수할 수 있습니다.",
   ],
-  mindMapLead: "노션 안에서 마인드맵을 직접 만들고 싶다면:",
+  postsTitle: "노션 글",
+  postsLead: "이 도구 없이도 따라 할 수 있는 노션 사용법과, 만들면서 알게 된 것을 적습니다.",
   stepsTitle: "작동 방식",
   steps: [
     {
@@ -86,22 +87,6 @@ const ko: LandingCopy = {
       q: "내 노션 내용이 서버에 저장되나요?",
       a: "아닙니다. 그래프에 필요한 제목, 속성, 관계 정보를 노션에서 읽어 브라우저로 전달할 뿐입니다. 서버에는 계정 이메일, 워크스페이스 이름, 암호화한 노션 접근 토큰, 구독 상태, Pro의 숨김과 핀처럼 서비스 운영에 필요한 정보만 보관합니다. 자세한 내용은 개인정보 처리방침에 있습니다.",
     },
-    {
-      q: "일부 페이지만 보여줄 수 있나요?",
-      a: "노션 인증 화면에서 허용할 페이지를 고르면 그 페이지와 하위 페이지만 그래프에 나타납니다. 설정 패널에서 언제든 다시 고를 수 있습니다.",
-    },
-    {
-      q: "무료로 쓸 수 있나요?",
-      a: "Free 요금제는 최근 수정순 페이지 1,000개까지, 그래프 기능 전부, 광고 표시 조건으로 무료입니다. Pro는 연 $48(월 $4 꼴) 또는 월 $7이며, 결제 후 14일 이내 전액 환불됩니다.",
-    },
-    {
-      q: "연결을 끊으려면?",
-      a: "설정 패널에서 노션 연결을 해제하면 서버에 보관한 접근 토큰이 바로 삭제됩니다. 로그아웃은 로그인만 끊고 연결은 남습니다. 노션 설정의 연결된 앱에서 Notion-mind를 제거해도 접근이 차단됩니다.",
-    },
-    {
-      q: "모바일에서도 되나요?",
-      a: "열리긴 하지만 그래프 조작은 마우스와 트랙패드가 있는 데스크톱 브라우저에 맞춰져 있습니다. WebGL을 지원하는 최신 브라우저가 필요합니다.",
-    },
   ],
   faqMore: "더 많은 질문과 답",
   guideMore: "사용 가이드",
@@ -113,7 +98,8 @@ const en: LandingCopy = {
     "Notion's sidebar shows your pages as a folder tree. A real workspace is a web: pages that belong to databases, subpages nested inside pages, and pages pointing at each other through relation properties. Notion-mind lays that web out as nodes and lines, so you can see in one screen where a page sits and what it connects to.",
     "The tool stops at showing. It never moves, deletes or edits a page, and it does not pile your workspace onto a server. It only reads through Notion's public API, and you can take the access back from Notion's settings whenever you want.",
   ],
-  mindMapLead: "Want to build a mind map inside Notion yourself?",
+  postsTitle: "Notion guides",
+  postsLead: "How-tos that work without this tool, and notes from building it.",
   stepsTitle: "How it works",
   steps: [
     {
@@ -169,22 +155,6 @@ const en: LandingCopy = {
     {
       q: "Is my Notion content stored on your server?",
       a: "No. Titles, properties and relations are read from Notion and passed to your browser. The server holds only what the service needs to run, such as your account email, workspace name, an encrypted Notion access token, your subscription status and, on Pro, your hidden nodes and pins. See the privacy notice for details.",
-    },
-    {
-      q: "Can I share only some pages?",
-      a: "Pick the pages on Notion's consent screen and only those and their subpages appear in the graph. You can change the selection any time from the settings panel.",
-    },
-    {
-      q: "Is there a free plan?",
-      a: "Free covers the 1,000 most recently edited pages with every graph feature, with ads. Pro is $48 a year (about $4 a month) or $7 monthly, fully refundable within 14 days.",
-    },
-    {
-      q: "How do I disconnect?",
-      a: "Disconnect Notion in the settings panel and the access token we hold on the server is deleted right away. Signing out only ends your session; the connection stays. Removing Notion-mind under Connected apps in Notion also cuts off access.",
-    },
-    {
-      q: "Does it work on mobile?",
-      a: "It opens, but the graph interactions are built for a desktop browser with a mouse or trackpad. A recent browser with WebGL is required.",
     },
   ],
   faqMore: "More questions and answers",
